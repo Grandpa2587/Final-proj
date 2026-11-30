@@ -1,36 +1,15 @@
-from pathlib import Path
-from bs4 import BeautifulSoup
-import re, html
-
-base = Path("/mnt/data")
-source_path = base / "Pasted text(10).txt"
-source = source_path.read_text(encoding="utf-8")
-soup = BeautifulSoup(source, "html.parser")
-
-# Pull the existing firmware exactly as shown on the current website.
-code_node = soup.select_one("#arduinoCode")
-arduino_code = code_node.get_text() if code_node else ""
-if not arduino_code.strip():
-    raise ValueError("Could not locate the Arduino code in the current website.")
-
-# Reuse the current website's project content, reorganized into the school's plain HTML structure.
-new_html = r'''<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Traffic Light Warning System</title>
-
-  <!-- Prism.js syntax highlighting -->
+  <title>SmartFlow Traffic Light Optimizer</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
-
   <link rel="icon" type="image/png" href="img/favicon.png">
   <link rel="stylesheet" href="styles.css?v=2" />
-
   <script>
     window.addEventListener("beforeprint", () => {
       const proto = document.getElementById("prototypeImage");
@@ -39,211 +18,207 @@ new_html = r'''<!DOCTYPE html>
     });
   </script>
 </head>
-
 <body>
-  <!-- Fixed Navigation Menu -->
   <nav id="menu">
     <h3>Menu</h3>
     <ul>
       <li><a href="#top">Title</a></li>
       <li><a href="#information">Project Information</a></li>
       <li><a href="#introduction">Introduction</a></li>
-      <li><a href="#constraints">Constraints &amp; Risks</a></li>
+      <li><a href="#block-diagram">System Block Diagram</a></li>
       <li><a href="#circuit-diagram">Circuit</a></li>
       <li><a href="#environment">Environment</a></li>
       <li><a href="#bom">BoM</a></li>
+      <li><a href="#code">Arduino Code</a></li>
       <li><a href="#prototype">Prototype</a></li>
-      <li><a href="#code">Code</a></li>
-      <li><a href="#conclusion">Conclusion</a></li>
+      <li><a href="#testing">Testing</a></li>
+      <li><a href="#reflection">Reflection</a></li>
       <li><a href="#references">References</a></li>
     </ul>
   </nav>
+  <button class="print-button" onclick="window.print()" style="position:fixed;bottom:24px;right:24px;padding:10px 16px;background:#2563eb;color:white;border:0;border-radius:8px;cursor:pointer;z-index:2000;">Print This Page</button>
 
-  <button class="print-button" onclick="window.print()"
-    style="position: fixed; bottom: 24px; right: 24px; padding: 10px 16px; background: #2563eb; color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.15); font-size: 0.9rem; z-index: 2000;">Print
-    This Page</button>
-
-  <h1 id="top">Traffic Light Warning System</h1>
-  <div id="print-hero" style="display:none;">
-    <img src="" alt="Traffic Light Warning System prototype">
-  </div>
+  <h1 id="top">SmartFlow Traffic Light Optimizer</h1>
+  <div id="print-hero" style="display:none;"><img src="" alt="SmartFlow prototype"></div>
 
   <section id="information">
     <h2>Project Information</h2>
     <p><strong>Course:</strong> TECH 117 — Computer Engineering Technology</p>
-    <p><strong>Term:</strong> Fall 2025 / 2026</p>
     <p><strong>Instructor:</strong> Ph.D. Ana Rodrigues</p>
-    <p><strong>Project Group:</strong> Group 06</p>
+    <p><strong>Project Group:</strong> Group 06 — SmartTraffic Alert Team</p>
     <p><strong>Team Members:</strong></p>
-    <ul>
-      <li>Xuan</li>
-      <li>Tyler</li>
-      <li>Michael</li>
-      <li>Jide</li>
-    </ul>
+    <ul><li>Xuan</li><li>Tyler</li><li>Michael</li><li>Jide</li></ul>
   </section>
 
   <section id="introduction">
-    <h2>Introduction &amp; Project Description</h2>
-    <p>
-      Intersections are among the higher-risk areas on roadways because drivers must respond to changing traffic
-      signals, nearby vehicles, and limited visibility. This project demonstrates an Arduino-based traffic light
-      warning prototype that uses an ultrasonic sensor to measure the distance to an approaching object and provides
-      visual and audible alerts through LEDs and a buzzer.
-    </p>
-
-    <h2>Project Goals</h2>
+    <h2>Introduction &amp; Problem Context</h2>
+    <p>Many intersections use fixed traffic-light timing even when one road has a much longer queue than another. This can leave a lightly used direction waiting while vehicles build up on a busier approach. SmartFlow is a tabletop four-way traffic-light optimizer that uses one ultrasonic distance sensor per approach to estimate whether vehicles are waiting. An Arduino Mega 2560 processes the four sensor readings and controls red and green indicator LEDs for the four directions.</p>
+    <h2>Project Purpose</h2>
+    <p>The purpose is to demonstrate how sensor-based traffic detection can make signal timing more responsive than a simple fixed cycle. The model is an educational prototype and is not intended to control real public-road traffic.</p>
+    <h2>Goals &amp; Success Criteria</h2>
     <ul>
-      <li><strong>Real-time proximity detection:</strong> Measure the distance of an approaching object using an
-        HC-SR04 ultrasonic sensor.</li>
-      <li><strong>Visual warnings:</strong> Use red, yellow, and green LEDs to indicate different distance ranges.</li>
-      <li><strong>Audible alerts:</strong> Use different buzzer tones to communicate caution and danger conditions.</li>
-      <li><strong>Affordable prototype:</strong> Demonstrate the concept with commonly available Arduino components.</li>
+      <li>Read the four ultrasonic sensors reliably and associate each reading with its approach.</li>
+      <li>Estimate which approach has the greatest vehicle presence using calibrated distance thresholds.</li>
+      <li>Give the selected approach a green interval while keeping conflicting approaches red.</li>
+      <li>Use a yellow-free design safely by inserting an all-red clearance interval before changing the active direction.</li>
+      <li>Demonstrate repeatable detection and correct signal changes in multiple test scenarios.</li>
     </ul>
-
-    <h2>Success Criteria</h2>
+    <p><strong>Evaluation metrics:</strong> correct lane detection in repeated trials, no simultaneous conflicting green signals, correct all-red transition, and predictable response to changes in the simulated vehicle positions. Actual numerical test results will be added after physical testing.</p>
+    <h2>System Requirements</h2>
     <ul>
-      <li>The prototype identifies the programmed distance ranges consistently during repeated tests.</li>
-      <li>The LEDs and buzzer respond to sensor readings with minimal delay.</li>
-      <li>The circuit operates using standard Arduino USB power.</li>
+      <li>Four vehicle-detection zones, one for each approach: North, South, East, and West.</li>
+      <li>Four red LEDs and four green LEDs, with one red/green pair per direction.</li>
+      <li>Arduino Mega 2560 controller and one shared ground reference.</li>
+      <li>No pedestrian push buttons or pedestrian indicators are included in this build.</li>
     </ul>
   </section>
 
-  <section id="constraints">
-    <h2>Project Constraints, Risks &amp; Contingency Plans</h2>
-    <ul>
-      <li><strong>Time constraint:</strong> The project schedule limits testing to a controlled tabletop prototype.
-        <br><strong>Alternative:</strong> Complete the basic sensor and LED functions before adding optional features.</li>
-      <li><strong>Budget constraint:</strong> The project must use affordable, readily available components.
-        <br><strong>Alternative:</strong> Use common Arduino-compatible parts and reusable prototyping materials.</li>
-      <li><strong>Sensor reliability:</strong> Angled or soft surfaces can reflect or absorb ultrasonic sound, causing
-        inaccurate readings.
-        <br><strong>Alternative:</strong> Adjust the sensor position and ignore invalid readings in the code.</li>
-      <li><strong>Hardware failure:</strong> Loose wires or damaged components can interrupt the demonstration.
-        <br><strong>Alternative:</strong> Test each component separately and keep spare jumper wires and LEDs available.</li>
-    </ul>
+  <section id="block-diagram">
+    <h2>System Block Diagram</h2>
+    <p>The four sensors provide distance readings to the controller. The controller estimates traffic presence, selects a direction, applies timing and conflict-prevention rules, and updates the eight signal LEDs.</p>
+    <div style="border:1px solid #888;padding:16px;border-radius:8px;text-align:center;">
+      <p><strong>North HC-SR04</strong> &nbsp; <strong>South HC-SR04</strong> &nbsp; <strong>East HC-SR04</strong> &nbsp; <strong>West HC-SR04</strong></p>
+      <p>↓ sensor readings (trigger / echo) ↓</p>
+      <div style="border:2px solid #2563eb;padding:14px;margin:12px auto;max-width:520px;border-radius:8px;">
+        <strong>Arduino Mega 2560</strong><br>
+        Read sensors → estimate lane demand → select phase → enforce green / all-red timing
+      </div>
+      <p>↓ LED control outputs ↓</p>
+      <p><strong>North: Red / Green</strong> &nbsp; <strong>South: Red / Green</strong></p>
+      <p><strong>East: Red / Green</strong> &nbsp; <strong>West: Red / Green</strong></p>
+    </div>
+    <p><strong>Important control rule:</strong> the firmware must never turn on green LEDs for conflicting approaches at the same time. If the model uses opposing directions as one phase, North/South may receive green together and East/West may receive green together, with an all-red interval between phases.</p>
   </section>
 
   <section id="circuit-diagram">
-    <h2>Circuit Diagram</h2>
-    <p>
-      The HC-SR04 sensor sends an ultrasonic pulse and measures the time required for the echo to return. The Arduino
-      converts this duration into a distance measurement and controls the LEDs based on the programmed threshold.
-    </p>
-    <img src="tinkercad.png" alt="Tinkercad circuit diagram of the Arduino traffic light warning prototype">
-    <p>
-      The circuit uses an Arduino Uno, an HC-SR04 ultrasonic sensor, red and green LEDs, current-limiting resistors,
-      and jumper wires. The sensor's trigger and echo pins connect to the Arduino digital pins defined in the firmware.
-    </p>
+    <h2>Circuit Diagram &amp; Schematics</h2>
+    <p>The current Tinkercad image supplied by the team is an earlier single-sensor Arduino Uno placeholder. It is included for reference only and is <strong>not</strong> the final four-sensor Mega 2560 schematic. Replace it with the completed four-sensor circuit screenshot after the final circuit is built and tested.</p>
+    <img src="tinkercad.png" alt="Earlier placeholder Tinkercad circuit showing one ultrasonic sensor and an Arduino Uno">
+    <h3>Planned wiring arrangement</h3>
+    <ul>
+      <li>Each HC-SR04 uses 5V, GND, one trigger pin, and one echo pin. Four sensors therefore require eight digital signal pins.</li>
+      <li>Each LED connects to its own Arduino output through one 220Ω current-limiting resistor. Four red plus four green LEDs require eight resistors.</li>
+      <li>All sensor grounds and LED circuit grounds must connect to Arduino GND.</li>
+      <li>Assign and document the final Mega pin numbers in the verified firmware and final schematic before the demo.</li>
+    </ul>
+    <p><strong>Sensor interference precaution:</strong> trigger the ultrasonic sensors one at a time, with a short gap between readings, so one sensor is less likely to receive another sensor's echo.</p>
   </section>
 
   <section id="environment">
-    <h2>Environmental Impact Assessment</h2>
-    <p>
-      The prototype uses low-voltage electronic components and reusable development hardware. Arduino boards,
-      breadboards, sensors, LEDs, and jumper wires can be reused in later projects, reducing the need to discard
-      components after a single demonstration.
-    </p>
-    <ul>
-      <li><strong>Energy use:</strong> The prototype is powered by the Arduino's USB connection and uses low-power
-        indicator LEDs and an ultrasonic sensor.</li>
-      <li><strong>Material use:</strong> Reusable breadboards and jumper wires reduce soldering waste and make
-        disassembly easier.</li>
-      <li><strong>Electronic waste:</strong> Components should be reused where possible and disposed of through
-        appropriate electronic-waste collection when they reach end of life.</li>
-    </ul>
+    <h2>Environmental Impact Assessment &amp; Technology Comparison</h2>
+    <p>SmartFlow uses reusable, low-voltage electronic components and a cardboard model. Ultrasonic sensing was selected because it can detect objects without relying on visible light or object colour. Infrared sensing is a possible alternative but can be more sensitive to surface reflectivity and ambient light.</p>
+    <table>
+      <thead><tr><th>Evaluation Area</th><th>Ultrasonic HC-SR04 (Chosen)</th><th>Infrared Distance Sensor (Alternative)</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Advantages</strong></td><td><ul><li>Works in darkness and ordinary room lighting.</li><li>Measures distance using echo timing.</li><li>Common, low-cost module with simple Arduino wiring.</li></ul></td><td><ul><li>Can have a narrower sensing region depending on model.</li><li>Fast response for short-range detection.</li><li>Some models are compact and use few connections.</li></ul></td></tr>
+        <tr><td><strong>Disadvantages</strong></td><td><ul><li>Soft or angled surfaces can absorb or deflect sound.</li><li>Wide beam can detect objects outside the intended lane.</li><li>Four sensors must be triggered sequentially to reduce cross-talk.</li></ul></td><td><ul><li>Performance can depend on object colour, reflectivity, and ambient light.</li><li>Detection range and output vary by sensor model.</li><li>May need calibration for the chosen surface and distance.</li></ul></td></tr>
+        <tr><td><strong>Sustainability Evaluation</strong></td><td><ul><li>Low-voltage, reusable modules.</li><li>Can be removed from the model and reused in later projects.</li><li>Small component size reduces material use.</li></ul></td><td><ul><li>Also typically low-power and reusable.</li><li>Optical modules contain electronic components that require e-waste recycling.</li><li>May need replacement if the optical element is damaged.</li></ul></td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="bom">
     <h2>Bill of Materials (BoM)</h2>
+    <p>Supplier prices below are Canadian-dollar estimates gathered from Canadian retail listings. Prices can change and may vary by colour, selected board size, stock, tax, and delivery. Shipping, tax, and labour are not included in the estimated total. Free construction materials are listed at $0 because the group already has access to them.</p>
     <table>
-      <thead>
-        <tr>
-          <th>Item</th>
-          <th>Quantity</th>
-          <th>Purpose</th>
-        </tr>
-      </thead>
+      <thead><tr><th>Item</th><th>Qty Used</th><th>Specifications / Purpose</th><th>Unit / Pack Cost (CAD)</th><th>Extended Cost (CAD)</th><th>Supplier / Backup</th><th>Wiring / Setup Notes</th></tr></thead>
       <tbody>
-        <tr><td>Arduino Uno</td><td>1</td><td>Main microcontroller</td></tr>
-        <tr><td>HC-SR04 Ultrasonic Sensor</td><td>1</td><td>Measures distance to an approaching object</td></tr>
-        <tr><td>Red LED</td><td>1</td><td>Indicates the close/danger range</td></tr>
-        <tr><td>Green LED</td><td>1</td><td>Indicates the farther/safe range</td></tr>
-        <tr><td>Resistors</td><td>As required</td><td>Limit current through the LEDs</td></tr>
-        <tr><td>Breadboard</td><td>1</td><td>Allows components to be connected without soldering</td></tr>
-        <tr><td>Jumper Wires</td><td>As required</td><td>Connect the components</td></tr>
-        <tr><td>USB Cable</td><td>1</td><td>Power and program the Arduino</td></tr>
+        <tr><td>Arduino Mega 2560 Rev3</td><td>1</td><td>ATmega2560; 5V logic; 54 digital I/O; 16 analog inputs; 16MHz. Main controller for 4 sensors and 8 LEDs.</td><td>$94.95</td><td>$94.95</td><td><a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" target="_blank" rel="noopener noreferrer">Sayal Electronics</a></td><td>Power through USB for development. Keep sensor and LED grounds common. Mega has ample digital pins for the planned I/O.</td></tr>
+        <tr><td>HC-SR04 Ultrasonic Distance Sensor</td><td>4</td><td>5V module; typical published range about 2–450cm; trigger/echo interface; narrow ultrasonic beam.</td><td>$6.95 each</td><td>$27.80</td><td><a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" target="_blank" rel="noopener noreferrer">Sayal Electronics</a></td><td>Each sensor: VCC to 5V, GND to GND, TRIG and ECHO to separate Mega digital pins. Read sensors sequentially to reduce cross-talk.</td></tr>
+        <tr><td>Red LED, 5mm</td><td>4</td><td>Everlight EALP05RDGRA2; 5mm through-hole red LED; 2V typical forward voltage; 20mA test current.</td><td>$0.56 each</td><td>$2.24</td><td><a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" target="_blank" rel="noopener noreferrer">DigiKey Canada</a></td><td>Connect each LED through its own 220Ω resistor. Confirm polarity: long leg is usually anode (+).</td></tr>
+        <tr><td>Green LED, 5mm</td><td>4</td><td>Cree C503B-GAN-CB0F0791; 5mm through-hole green LED; use the datasheet forward-voltage/current limits for final resistor verification.</td><td>$0.46 each</td><td>$1.84</td><td><a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" target="_blank" rel="noopener noreferrer">DigiKey Canada</a></td><td>Connect each LED through its own 220Ω resistor. Do not connect an LED directly to an Arduino output without a resistor.</td></tr>
+        <tr><td>220Ω resistor, 1/4W</td><td>8 used (buy 10-pack)</td><td>Axial through-hole resistor; 220Ω, 1/4W, 5%; current limiting for each LED.</td><td>$1.45 / 10-pack</td><td>$1.45</td><td><a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/" target="_blank" rel="noopener noreferrer">PiShop.ca</a></td><td>One resistor in series with each of the 8 LEDs. Two extra resistors remain as spares.</td></tr>
+        <tr><td>Breadboard</td><td>1</td><td>Solderless prototyping board; listed option has half-board 400 tie-points; reusable.</td><td>$5.00</td><td>$5.00</td><td><a href="https://makerstore.ca/products/breadboard" target="_blank" rel="noopener noreferrer">uOttawa Makerstore</a></td><td>Use the rails for 5V and GND distribution. Check that the chosen size has enough space for the four sensor and LED connections.</td></tr>
+        <tr><td>Cardboard</td><td>1 piece / supply</td><td>Reused cardboard for the road base, supports, and model structure.</td><td>Free</td><td>$0.00</td><td>Existing group / classroom material</td><td>Keep exposed wiring away from sharp edges; secure sensor mounts so they face the approaching model cars.</td></tr>
+        <tr><td>LEGO minifigures</td><td>2</td><td>Scale figures used as decorative pedestrians in the model; not connected to electronics.</td><td>Free</td><td>$0.00</td><td>Existing group materials</td><td>Place away from sensor detection paths so they do not create unintended readings.</td></tr>
+        <tr><td>Wooden houses</td><td>6</td><td>Miniature scenery pieces for the intersection model.</td><td>Free</td><td>$0.00</td><td>Existing group materials</td><td>Position outside the ultrasonic sensor's intended lane detection area.</td></tr>
+        <tr><td>Colored construction paper</td><td>1 pack / sheet supply</td><td>Colored paper for road markings, scenery, and model decoration.</td><td>$4.00 (team estimate)</td><td>$4.00</td><td><a href="https://www.staples.ca/products/25305-en-hilroy-construction-paper-9-x-12-assorted-96-sheets" target="_blank" rel="noopener noreferrer">Staples Canada</a></td><td>Use for road colour coding and visual lane markings; keep paper away from exposed electrical connections.</td></tr>
       </tbody>
+      <tfoot><tr><td colspan="4"><strong>Estimated purchased-material total (CAD)</strong></td><td><strong>$137.28</strong></td><td colspan="2">Before tax, shipping, and labour</td></tr></tfoot>
     </table>
-    <p><em>Note: Quantities and component descriptions reflect the prototype circuit shown. Confirm final purchase prices
-      and quantities against the parts actually used by the team.</em></p>
+    <h3>Costing Notes</h3>
+    <ul>
+      <li>The Mega 2560 price is the Sayal listing for the Arduino Mega 2560 Rev3. A compatible board may be cheaper, but confirm board version and USB interface before purchasing.</li>
+      <li>LED prices use separate DigiKey 5mm through-hole red and green part listings. Check current stock and the exact LED datasheets before ordering.</li>
+      <li>The resistor estimate purchases a 10-pack, uses eight, and leaves two spares.</li>
+      <li>Shipping, sales tax, transport, and labour are not included because they depend on the final order and pickup/delivery method.</li>
+    </ul>
+  </section>
+
+  <section id="code">
+    <h2>Arduino Code &amp; Code Explanation</h2>
+    <p>The final firmware for the four-way Mega 2560 build must replace the earlier single-sensor placeholder. The earlier code screenshot is retained below only as a record of the initial sensor experiment; it is not the final SmartFlow firmware.</p>
+    <img src="code.png" alt="Screenshot of earlier single-sensor placeholder Arduino code">
+    <h3>Planned firmware subsystems</h3>
+    <ul>
+      <li><strong>Sensor subsystem:</strong> trigger each HC-SR04 in sequence, measure echo duration, convert it to distance, and reject timeout or out-of-range readings.</li>
+      <li><strong>Traffic estimation:</strong> convert each lane's measured distance into a simple traffic-present / traffic-not-present estimate. Calibrate thresholds using the physical model.</li>
+      <li><strong>Phase selection:</strong> compare lane demand and select a permitted direction or opposing pair, with a maximum green duration so other lanes are not starved.</li>
+      <li><strong>Signal output:</strong> set the selected lane's green LED on and all conflicting red LEDs on. Insert an all-red clearance interval before switching phases.</li>
+      <li><strong>Timing:</strong> use elapsed-time checks (for example, millis-based timing) rather than long blocking delays where practical, so sensor updates continue regularly.</li>
+    </ul>
+    <h3>Control Flow</h3>
+    <pre>START
+  ↓
+Initialize Mega pins and safe state (all red)
+  ↓
+Read North → South → East → West sensors sequentially
+  ↓
+Validate readings and estimate lane demand
+  ↓
+Select next allowed traffic phase
+  ↓
+Set all signals RED (clearance interval)
+  ↓
+Turn GREEN on for selected direction / permitted pair
+  ↓
+Continue reading sensors and enforce max-green / fairness rules
+  ↺ Repeat</pre>
+    <p><strong>Code status:</strong> Add the tested four-sensor Arduino C++ source code here once the final pin assignments and control logic are verified. Do not submit the old Uno one-sensor sketch as the completed four-way firmware.</p>
   </section>
 
   <section id="prototype">
     <h2>Prototype</h2>
-    <p>
-      The following image shows the Tinkercad breadboard layout used to plan the prototype circuit.
-    </p>
-    <img id="prototypeImage" src="tinkercad.png" alt="Tinkercad Arduino ultrasonic sensor and LED prototype">
+    <p>The team plans to build the four-way intersection model using cardboard, construction paper, wooden houses, and LEGO minifigures. Mount one ultrasonic sensor at each road approach and place the Arduino Mega and breadboard in an accessible central or edge-mounted electronics area.</p>
+    <p><strong>Physical prototype photo:</strong> Add a clear photograph of the assembled four-sensor Mega 2560 prototype here after the breadboard wiring and testing are complete. The image below is only the earlier one-sensor Tinkercad placeholder, not a photograph of the final physical build.</p>
+    <img id="prototypeImage" src="tinkercad.png" alt="Earlier Tinkercad placeholder, not the final four-way physical prototype">
   </section>
 
-  <section id="code">
-    <h2>Arduino Code</h2>
-    <p>
-      The Arduino code reads the distance measured by the HC-SR04 sensor, prints the measurement to the Serial Monitor,
-      and switches the red and green LEDs depending on whether the measured distance is below the threshold.
-    </p>
-    <img src="code.png" alt="Screenshot of the Arduino source code">
-    <div class="code-container" style="position: relative;">
-      <button class="copy-btn" onclick="copyCode()"
-        style="position:absolute; top:8px; right:8px; z-index:10;">Copy</button>
-      <pre class="line-numbers"><code id="arduinoCode" class="language-cpp">__CODE_PLACEHOLDER__</code></pre>
-    </div>
-
-    <script>
-      function copyCode() {
-        const code = document.getElementById('arduinoCode').innerText;
-        navigator.clipboard.writeText(code).then(() => {
-          alert('Code copied to clipboard!');
-        }).catch(() => {
-          alert('Copy failed. Please select and copy the code manually.');
-        });
-      }
-    </script>
+  <section id="testing">
+    <h2>Testing Procedures, Results &amp; Improvements</h2>
+    <h3>Planned test procedure</h3>
+    <ol>
+      <li>Test each HC-SR04 individually at several measured distances and record its readings.</li>
+      <li>Test all four sensors one at a time to check for cross-talk and incorrect lane detection.</li>
+      <li>Place a model vehicle in one approach and verify that the correct sensor reports traffic presence.</li>
+      <li>Place vehicles in two or more approaches and verify that the phase-selection rule behaves as intended.</li>
+      <li>Confirm that conflicting green LEDs are never on together and that an all-red interval occurs before a phase change.</li>
+      <li>Repeat each scenario several times and record successes, false detections, and response time.</li>
+    </ol>
+    <h3>Results</h3>
+    <p>Final test measurements have not yet been supplied. Add the actual measured distances, expected and observed LED states, pass/fail results, and any timing values after testing. Do not enter estimated results as if they were measured.</p>
+    <h3>Potential improvements</h3>
+    <ul><li>Average or filter repeated sensor readings to reduce false detections.</li><li>Adjust sensor angles and mounting height to narrow each lane's detection zone.</li><li>Add a maximum green interval and a fairness rule to prevent one direction from being ignored.</li></ul>
   </section>
 
-  <section id="conclusion">
-    <h2>Conclusion &amp; Reflections</h2>
-    <p>
-      This project demonstrates how an Arduino Uno and an HC-SR04 ultrasonic sensor can measure the distance to an
-      approaching object and use LEDs to communicate a simple warning state. The prototype provides practical
-      experience with sensor wiring, digital input and output, distance calculations, and conditional programming.
-    </p>
-    <h3>What We Learned</h3>
-    <ul>
-      <li>How ultrasonic sensors use sound pulses and echo timing to estimate distance.</li>
-      <li>How to connect LEDs and resistors to Arduino digital output pins.</li>
-      <li>How to use conditional statements to change system behaviour based on sensor measurements.</li>
-      <li>How to test a circuit in Tinkercad before assembling physical hardware.</li>
-    </ul>
+  <section id="reflection">
+    <h2>Reflection on Challenges &amp; Solutions</h2>
+    <p>Likely engineering challenges include ultrasonic cross-talk between nearby sensors, false readings from angled objects, and managing safe signal transitions with only red and green LEDs. The planned solutions are to trigger sensors sequentially, calibrate the detection zones using the model vehicles, reject invalid readings, and use an all-red clearance period before changing the active phase.</p>
+    <p>After the physical build, replace this planned reflection with the team's actual challenges, the troubleshooting steps taken, and what was learned during testing.</p>
   </section>
 
   <section id="references">
     <h2>References</h2>
     <ul>
-      <li>Arduino Project Hub. (n.d.). <em>Ultrasonic sensor projects.</em>
-        <a href="https://projecthub.arduino.cc/projects/tags/ultrasonic-sensor" target="_blank" rel="noopener noreferrer">Arduino Project Hub</a>
-      </li>
-      <li>Last Minute Engineers. (n.d.). <em>Ultrasonic sensor tutorial.</em>
-        <a href="https://lastminuteengineers.com/ultrasonic-sensor-arduino-tutorial/" target="_blank" rel="noopener noreferrer">Ultrasonic Sensor Tutorial</a>
-      </li>
-      <li>Circuit Basics. (n.d.). <em>How to use an ultrasonic sensor with Arduino.</em>
-        <a href="https://www.circuitbasics.com/how-to-use-an-ultrasonic-sensor-with-arduino/" target="_blank" rel="noopener noreferrer">Circuit Basics</a>
-      </li>
+      <li>Arduino. (n.d.). <em>Mega 2560 Rev3 technical specifications.</em> <a href="https://docs.arduino.cc/hardware/mega-2560" target="_blank" rel="noopener noreferrer">Arduino Documentation</a>.</li>
+      <li>Sayal Electronics. (n.d.). <em>Arduino Mega 2560 Rev3 listing.</em> <a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" target="_blank" rel="noopener noreferrer">Sayal Electronics</a>.</li>
+      <li>Sayal Electronics. (n.d.). <em>HC-SR04 ultrasonic sensor listing.</em> <a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" target="_blank" rel="noopener noreferrer">Sayal Electronics</a>.</li>
+      <li>DigiKey Canada. (n.d.). <em>Everlight EALP05RDGRA2 5mm red LED.</em> <a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" target="_blank" rel="noopener noreferrer">DigiKey Canada</a>.</li>
+      <li>DigiKey Canada. (n.d.). <em>Cree C503B-GAN-CB0F0791 5mm green LED.</em> <a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" target="_blank" rel="noopener noreferrer">DigiKey Canada</a>.</li>
+      <li>PiShop.ca. (n.d.). <em>220Ω 1/4W 5% resistor, pack of 10.</em> <a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/" target="_blank" rel="noopener noreferrer">PiShop.ca</a>.</li>
+      <li>uOttawa Makerstore. (n.d.). <em>Breadboard.</em> <a href="https://makerstore.ca/products/breadboard" target="_blank" rel="noopener noreferrer">uOttawa Makerstore</a>.</li>
+      <li>Staples Canada. (n.d.). <em>Hilroy assorted construction paper.</em> <a href="https://www.staples.ca/products/25305-en-hilroy-construction-paper-9-x-12-assorted-96-sheets" target="_blank" rel="noopener noreferrer">Staples Canada</a>.</li>
     </ul>
   </section>
 </body>
-
 </html>
-'''
-
