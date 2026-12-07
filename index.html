@@ -52,16 +52,16 @@
 
   <section id="introduction">
     <h2>Introduction &amp; Problem Context</h2>
-    <p>Many intersections use fixed traffic-light timing even when one road has a much longer queue than another. This can leave a lightly used direction waiting while vehicles build up on a busier approach. SmartFlow is a tabletop four-way traffic-light optimizer that uses one ultrasonic distance sensor per approach to estimate whether vehicles are waiting. An Arduino Uno processes the four sensor readings and controls red and green indicator LEDs for the four directions.</p>
+    <p>At some intersections, the lights stay on a set timer even when one road has more cars waiting than the others. This can make drivers wait longer than they need to. Our project, SmartFlow, is a small four-way intersection that uses four ultrasonic sensors to check for cars on each road. An Arduino Uno reads the sensors and changes the traffic lights based on the traffic it detects.</p>
     <h2>Project Purpose</h2>
-    <p>The purpose is to demonstrate how sensor-based traffic detection can make signal timing more responsive than a simple fixed cycle. The model is an educational prototype and is not intended to control real public-road traffic.</p>
+    <p>We want to see if sensors can help traffic lights respond to the number of cars waiting instead of using the same timing every time. This is a classroom model only. It is not designed to be used at a real intersection.</p>
     <h2>Goals &amp; Success Criteria</h2>
     <ul>
-      <li>Read the four ultrasonic sensors reliably and associate each reading with its approach.</li>
-      <li>Estimate which approach has the greatest vehicle presence using calibrated distance thresholds.</li>
-      <li>Give the selected approach a green interval while keeping conflicting approaches red.</li>
-      <li>Use a yellow-free design safely by inserting an all-red clearance interval before changing the active direction.</li>
-      <li>Demonstrate repeatable detection and correct signal changes in multiple test scenarios.</li>
+      <li>Get a distance reading from each sensor and know which road it belongs to.</li>
+      <li>Use the distance readings to work out which road has the most traffic waiting nearby.</li>
+      <li>Give the busier pair of roads a green light while the other pair stays red.</li>
+      <li>Since we are not using yellow LEDs, turn all directions red briefly before changing which pair gets green.</li>
+      <li>Test the model more than once and check that the sensors and lights respond the way we expect.</li>
     </ul>
     <p><strong>Evaluation metrics:</strong> correct lane detection in repeated trials, no simultaneous conflicting green signals, correct all-red transition, and predictable response to changes in the simulated vehicle positions. Actual numerical test results will be added after physical testing.</p>
     <h2>System Requirements</h2>
@@ -75,7 +75,7 @@
 
   <section id="block-diagram">
     <h2>System Block Diagram</h2>
-    <p>The four sensors provide distance readings to the controller. The controller estimates traffic presence, selects a direction, applies timing and conflict-prevention rules, and updates the eight signal LEDs.</p>
+    <p>Each sensor sends a distance reading to the Arduino. The Arduino compares the readings, chooses which pair of roads should go next, and controls the red and green LEDs.</p>
     <div style="border:1px solid #888;padding:16px;border-radius:8px;text-align:center;">
       <p><strong>North HC-SR04</strong> &nbsp; <strong>South HC-SR04</strong> &nbsp; <strong>East HC-SR04</strong> &nbsp; <strong>West HC-SR04</strong></p>
       <p>↓ sensor readings (trigger / echo) ↓</p>
@@ -92,7 +92,7 @@
 
   <section id="circuit-diagram">
     <h2>Circuit Diagram &amp; Schematics</h2>
-    <p>The image below is the team's current four-sensor Tinkercad draft using an Arduino Uno. It shows four HC-SR04 sensors, but its 74HC04 inverter and LED connections must be updated before it matches the final firmware. The final design uses eight independently controlled LEDs and does not require the inverter.</p>
+    <p>This is our current Tinkercad circuit. It has an Arduino Uno and four ultrasonic sensors. The LED wiring still needs to be checked against the code before we call the circuit finished.</p>
     <img src="image(1).webp" alt="Current four-sensor Arduino Uno Tinkercad draft circuit">
     <h3>Planned wiring arrangement</h3>
     <ul>
@@ -119,7 +119,7 @@
 
   <section id="bom">
     <h2>Bill of Materials (BoM)</h2>
-    <p>Supplier prices below are Canadian-dollar estimates gathered from Canadian retail listings. Prices can change and may vary by colour, selected board size, stock, tax, and delivery. Shipping, tax, and labour are not included in the estimated total. Free construction materials are listed at $0 because the group already has access to them.</p>
+    <p>These are our estimated prices in Canadian dollars. Prices may change, and tax or shipping could add to the total. We listed the cardboard, minifigures, and houses as free because we already have them.</p>
     <table>
       <thead><tr><th>Item</th><th>Qty Used</th><th>Specifications / Purpose</th><th>Unit / Pack Cost (CAD)</th><th>Extended Cost (CAD)</th><th>Supplier / Backup</th><th>Wiring / Setup Notes</th></tr></thead>
       <tbody>
@@ -148,273 +148,238 @@
   <section id="code">
     <h2>Arduino Code &amp; Code Explanation</h2>
     <h3>Week 6 — Coding and Prototype Development</h3>
-    <p>For Week 6, the SmartFlow firmware is divided into small subsystems instead of being written as one large block. The controller reads four ultrasonic sensors, estimates traffic demand for the two opposing road pairs, chooses a green phase, and inserts an all-red clearance interval before switching phases. This is a prototype control program for an Arduino Uno. It does not include pedestrian buttons or yellow LEDs.</p>
+    <p>For Week 6, we started splitting the program into smaller parts so it is easier to understand and test. The sensors check how close a car is to each road. The Arduino turns those readings into traffic-demand points, compares the two road pairs, and chooses which pair gets green. The code below is the version Tyler Tran provided for our current circuit setup.</p>
 
-    <h3>Subsystem Breakdown</h3>
+    <h3>How the Code Is Split Up</h3>
     <ul>
-      <li><strong>Sensor subsystem:</strong> Each HC-SR04 is triggered and read one at a time. Echo duration is converted to distance in centimetres. A timeout or out-of-range reading is treated as no detected vehicle.</li>
-      <li><strong>Traffic-demand subsystem:</strong> A distance of 40 cm or less adds demand points. A closer object receives a higher score. The two North/South sensors are combined and compared with the East/West pair.</li>
-      <li><strong>Decision subsystem:</strong> The pair with the higher demand receives the next green phase. If both pairs have detected traffic, the program alternates phases to prevent starvation; the busier pair receives a longer green interval.</li>
-      <li><strong>Signal subsystem:</strong> Each of the eight LEDs has its own Arduino output and 220Ω resistor. The selected opposing pair turns green while the other pair stays red.</li>
-      <li><strong>Timing subsystem:</strong> Green time is adjusted between 3 and 9 seconds. A 1-second all-red interval is used before the next phase.</li>
+      <li><strong>Sensor readings:</strong> <code>readDistanceCm()</code> sends a short signal to an HC-SR04 sensor and measures the returning echo to work out the distance.</li>
+      <li><strong>Traffic score:</strong> <code>singleSensorDemand()</code> gives a closer object more points, as long as it is within 40 cm. <code>computePairDemand()</code> adds the scores from two sensors.</li>
+      <li><strong>Choosing a phase:</strong> The program compares Group A (DIST3 and DIST2) with Group B (DIST1 and DIST4). The group with the higher score is selected. If the scores are equal, Group A is selected.</li>
+      <li><strong>Green-light timing:</strong> <code>calculateGreenDuration()</code> changes the green time based on the difference in scores. The time stays between 3 and 9 seconds.</li>
+      <li><strong>Signal outputs:</strong> <code>runPairA_Phase()</code> and <code>runPairB_Phase()</code> set the LED outputs for each group. <code>setStopGapState()</code> is meant to set the short gap between phases.</li>
     </ul>
 
-    <h3>Pin Assignments — Arduino Uno</h3>
+    <h3>Pin Connections Used in Tyler's Code</h3>
     <table>
-      <thead><tr><th>Subsystem</th><th>Arduino pins</th><th>Connection</th></tr></thead>
+      <thead><tr><th>Part</th><th>Arduino Uno pins</th><th>What it does</th></tr></thead>
       <tbody>
-        <tr><td>North sensor</td><td>D2 / D3</td><td>TRIG / ECHO</td></tr>
-        <tr><td>South sensor</td><td>D4 / D5</td><td>TRIG / ECHO</td></tr>
-        <tr><td>East sensor</td><td>D6 / D7</td><td>TRIG / ECHO</td></tr>
-        <tr><td>West sensor</td><td>D8 / D9</td><td>TRIG / ECHO</td></tr>
-        <tr><td>North red / green</td><td>A0 / A1</td><td>Each LED through its own 220Ω resistor</td></tr>
-        <tr><td>South red / green</td><td>A2 / A3</td><td>Each LED through its own 220Ω resistor</td></tr>
-        <tr><td>East red / green</td><td>D10 / D11</td><td>Each LED through its own 220Ω resistor</td></tr>
-        <tr><td>West red / green</td><td>D12 / D13</td><td>Each LED through its own 220Ω resistor</td></tr>
+        <tr><td>DIST3 sensor</td><td>D2 / D3</td><td>TRIG / ECHO</td></tr>
+        <tr><td>DIST2 sensor</td><td>D4 / D5</td><td>TRIG / ECHO</td></tr>
+        <tr><td>DIST1 sensor</td><td>D6 / D7</td><td>TRIG / ECHO</td></tr>
+        <tr><td>DIST4 sensor</td><td>D8 / D9</td><td>TRIG / ECHO</td></tr>
+        <tr><td>D2 red LED</td><td>D10</td><td>Red LED output through a resistor</td></tr>
+        <tr><td>D4 and D3 green LEDs</td><td>D11 and 74HC04 inverter</td><td>D11 controls one green directly; the inverter makes the other output opposite</td></tr>
+        <tr><td>D1 red LED</td><td>D12</td><td>Red LED output through a resistor</td></tr>
       </tbody>
     </table>
-    <p><strong>Important circuit change:</strong> Remove the 74HC04 inverter and wire each of the eight LEDs to its own pin. The inverter arrangement in the current screenshot cannot independently turn all four green LEDs off during the all-red interval. A0–A3 can be used as digital pins on the Arduino Uno.</p>
 
-    <h3>Key Functions</h3>
-    <ul>
-      <li><code>readDistanceCm()</code> — sends the ultrasonic trigger pulse, reads the echo with a timeout, and returns the distance.</li>
-      <li><code>sensorDemand()</code> and <code>pairDemand()</code> — convert sensor distances into demand scores and combine the scores for opposing approaches.</li>
-      <li><code>calculateGreenTime()</code> — adjusts the green interval based on the difference between the two pair-demand scores.</li>
-      <li><code>setAllRed()</code> — turns all red LEDs on and all green LEDs off for a safe phase transition.</li>
-      <li><code>setNorthSouthGreen()</code> and <code>setEastWestGreen()</code> — activate only one permitted opposing pair.</li>
-      <li><code>runPhase()</code> — applies the selected green time and then returns the system to the all-red state.</li>
-      <li><code>setup()</code> and <code>loop()</code> — initialize the pins and repeatedly read sensors, compare demand, and run a traffic phase.</li>
-    </ul>
+    <p><strong>Note about the current circuit:</strong> This is the pin setup written in the code Tyler supplied. It does not independently control all four red and all four green LEDs. The 74HC04 makes one green output the opposite of the other, and the code only has two red LED output pins. Before the final demo, the group should decide whether to keep this smaller test setup or update the wiring and code so all eight LEDs can be controlled separately. The all-red transition also needs to be checked because the current inverter arrangement can leave one green LED on.</p>
 
-    <h3>Program Flow Diagram</h3>
+    <h3>Program Flow</h3>
     <pre>START
   |
   v
-Initialize sensor and LED pins
-Set all four directions to RED
+Set up the four sensor pins and LED pins
   |
   v
-Read North, South, East, West sensors one at a time
+Read the four sensors and calculate traffic scores
   |
   v
-Convert valid distances into demand scores
+Compare Group A with Group B
+  |
+  +---- Group A has the higher or equal score
+  |       |
+  |       v
+  |    Run Group A green phase
+  |
+  +---- Group B has the higher score
+          |
+          v
+       Run Group B green phase
   |
   v
-Compare North/South demand with East/West demand
-  |
-  +---- North/South higher or tie ----> North/South GREEN
-  |                                      East/West RED
-  |
-  +---- East/West higher ------------> East/West GREEN
-                                         North/South RED
+Wait for the phase and gap timing
   |
   v
-Hold GREEN for calculated 3–9 seconds
-  |
-  v
-Set ALL directions RED for 1 second
-  |
-  v
-Repeat sensor readings and decision cycle
-  ^
-  +--------------------------------------</pre>
+Repeat and read the sensors again</pre>
 
     <h3>Arduino C++ Firmware</h3>
-    <p>The code below is a corrected starting version for the pin assignments above. Before connecting power, update the Tinkercad circuit to match these pins exactly and test each sensor and LED separately. The code uses sequential sensor polling and blocking phase timing, which is suitable for this basic classroom prototype; a later version could use <code>millis()</code> for non-blocking timing.</p>
+    <p>This is the code Tyler Tran supplied for the current circuit. It has been added as code text so it can be read and copied, rather than shown as a screenshot. It still needs a wiring and safety check before the group uses it in the final physical build.</p>
     <div class="code-container" style="position:relative;">
       <button class="copy-btn" onclick="copyCode()" style="position:absolute;top:8px;right:8px;z-index:10;">Copy</button>
-      <pre class="line-numbers"><code id="arduinoCode" class="language-cpp">// SmartFlow - Four-Way Traffic Light Optimizer
-// Board: Arduino Uno (ATmega328P)
-// Four HC-SR04 sensors, four red LEDs, and four green LEDs.
-// No pedestrian buttons and no yellow LEDs are used in this version.
-// North/South operate as one phase; East/West operate as the other.
+      <pre class="line-numbers"><code id="arduinoCode" class="language-cpp">// SmartFlow - Arduino Traffic Light Optimizer
+// Author: Tyler Tran
+//
+// Pin mapping:
+// DIST3 sensor: D2 (TRIG), D3 (ECHO)
+// DIST2 sensor: D4 (TRIG), D5 (ECHO)
+// DIST1 sensor: D6 (TRIG), D7 (ECHO)
+// DIST4 sensor: D8 (TRIG), D9 (ECHO)
+//
+// D10 -> D2 RED
+// D11 -> D4 GREEN directly and 74HC04 Gate 1 (1A -> 1Y) -> D3 GREEN (inverted)
+// D12 -> D1 RED
 
-// -------------------- Ultrasonic sensor pins --------------------
-// Sensor 1 = North, Sensor 2 = South, Sensor 3 = East, Sensor 4 = West
-const byte TRIG_NORTH = 2;
-const byte ECHO_NORTH = 3;
-const byte TRIG_SOUTH = 4;
-const byte ECHO_SOUTH = 5;
-const byte TRIG_EAST  = 6;
-const byte ECHO_EAST  = 7;
-const byte TRIG_WEST  = 8;
-const byte ECHO_WEST  = 9;
+// Ultrasonic sensor pins (TRIG, ECHO)
+const int TRIG_S1 = 2, ECHO_S1 = 3; // DIST3
+const int TRIG_S2 = 4, ECHO_S2 = 5; // DIST2
+const int TRIG_S3 = 6, ECHO_S3 = 7; // DIST1
+const int TRIG_S4 = 8, ECHO_S4 = 9; // DIST4
 
-// -------------------- Traffic LED pins --------------------
-// A0-A3 can also be used as digital pins on the Arduino Uno.
-const byte RED_NORTH   = A0;
-const byte GREEN_NORTH = A1;
-const byte RED_SOUTH   = A2;
-const byte GREEN_SOUTH = A3;
-const byte RED_EAST    = 10;
-const byte GREEN_EAST  = 11;
-const byte RED_WEST    = 12;
-const byte GREEN_WEST  = 13;
+// LED control pins
+const int PIN_RED_D2 = 10;          // Drives D2 RED via R3
+const int PIN_GRN_D4_D3 = 11;       // D4 GREEN directly and D3 GREEN through 74HC04
+const int PIN_RED_D1 = 12;          // Drives D1 RED via R4
 
-// -------------------- Traffic timing / detection --------------------
-const int DETECT_DISTANCE_CM = 40;
+// Traffic timing settings
+const int DETECT_DIST_CM = 40;
 const unsigned long MIN_GREEN_MS = 3000;
 const unsigned long MAX_GREEN_MS = 9000;
 const unsigned long BASE_GREEN_MS = 4000;
-const unsigned long ALL_RED_MS = 1000;
-const unsigned long SENSOR_GAP_MS = 60; // allow echoes to settle between sensors
+const unsigned long PHASE_GAP_MS = 1000;
 
-bool nextPhaseNorthSouth = true;
+int singleSensorDemand(long distCm) {
+  if (distCm > 0 && distCm <= DETECT_DIST_CM) {
+    return 1 + (DETECT_DIST_CM - distCm) / 10;
+  }
+  return 0;
+}
 
-// Read one HC-SR04 sensor. 999 means no valid vehicle/object detected.
-long readDistanceCm(byte trigPin, byte echoPin) {
+long readDistanceCm(int trigPin, int echoPin) {
   digitalWrite(trigPin, LOW);
   delayMicroseconds(2);
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
 
-  unsigned long duration = pulseIn(echoPin, HIGH, 25000UL);
-  delay(SENSOR_GAP_MS);
+  long duration = pulseIn(echoPin, HIGH, 25000);
+  if (duration == 0) return 999;
 
-  if (duration == 0) {
-    return 999;
-  }
-
-  long distanceCm = (long)(duration * 0.0343 / 2.0);
-  if (distanceCm &lt; 2 || distanceCm &gt; 400) {
-    return 999;
-  }
-  return distanceCm;
+  return (duration * 0.0343) / 2;
 }
 
-// Convert distance to a simple demand score. Closer objects receive a higher score.
-int sensorDemand(long distanceCm) {
-  if (distanceCm &gt;= 2 &amp;&amp; distanceCm &lt;= DETECT_DISTANCE_CM) {
-    return 1 + (DETECT_DISTANCE_CM - distanceCm) / 10;
+int computePairDemand(int trigA, int echoA, int trigB, int echoB,
+                      long &distA, long &distB) {
+  distA = readDistanceCm(trigA, echoA);
+  distB = readDistanceCm(trigB, echoB);
+
+  int demand = 0;
+  if (distA > 0 && distA <= DETECT_DIST_CM) {
+    demand += singleSensorDemand(distA);
   }
-  return 0;
+  if (distB > 0 && distB <= DETECT_DIST_CM) {
+    demand += singleSensorDemand(distB);
+  }
+  return demand;
 }
 
-// Calculate the demand for a pair of opposing approaches.
-int pairDemand(long distanceA, long distanceB) {
-  return sensorDemand(distanceA) + sensorDemand(distanceB);
-}
+unsigned long calculateGreenDuration(int activeDemand, int otherDemand) {
+  int diff = activeDemand - otherDemand;
+  long duration = (long)BASE_GREEN_MS + (long)diff * 1000L;
 
-// Give the busier pair more green time, within safe minimum and maximum limits.
-unsigned long calculateGreenTime(int activeDemand, int otherDemand) {
-  long duration = (long)BASE_GREEN_MS +
-                  ((long)activeDemand - (long)otherDemand) * 1000L;
+  if (duration < (long)MIN_GREEN_MS) duration = MIN_GREEN_MS;
+  if (duration > (long)MAX_GREEN_MS) duration = MAX_GREEN_MS;
 
-  if (duration &lt; (long)MIN_GREEN_MS) duration = MIN_GREEN_MS;
-  if (duration &gt; (long)MAX_GREEN_MS) duration = MAX_GREEN_MS;
   return (unsigned long)duration;
 }
 
-// Safe transition state: all four red LEDs ON and all green LEDs OFF.
-void setAllRed() {
-  digitalWrite(RED_NORTH, HIGH);
-  digitalWrite(GREEN_NORTH, LOW);
-  digitalWrite(RED_SOUTH, HIGH);
-  digitalWrite(GREEN_SOUTH, LOW);
-  digitalWrite(RED_EAST, HIGH);
-  digitalWrite(GREEN_EAST, LOW);
-  digitalWrite(RED_WEST, HIGH);
-  digitalWrite(GREEN_WEST, LOW);
+void setStopGapState() {
+  // D11 LOW turns D4 GREEN off but makes the inverted D3 GREEN output HIGH.
+  digitalWrite(PIN_GRN_D4_D3, LOW);
+  digitalWrite(PIN_RED_D2, HIGH);
+  digitalWrite(PIN_RED_D1, HIGH);
 }
 
-// Activate North/South green while East/West remain red.
-void setNorthSouthGreen() {
-  setAllRed();
-  digitalWrite(RED_NORTH, LOW);
-  digitalWrite(GREEN_NORTH, HIGH);
-  digitalWrite(RED_SOUTH, LOW);
-  digitalWrite(GREEN_SOUTH, HIGH);
-}
+void runPairA_Phase(unsigned long greenMs) {
+  // Group A (DIST3 + DIST2): D4 GREEN on; D3 GREEN off.
+  digitalWrite(PIN_GRN_D4_D3, HIGH);
+  digitalWrite(PIN_RED_D2, LOW);
+  digitalWrite(PIN_RED_D1, LOW);
 
-// Activate East/West green while North/South remain red.
-void setEastWestGreen() {
-  setAllRed();
-  digitalWrite(RED_EAST, LOW);
-  digitalWrite(GREEN_EAST, HIGH);
-  digitalWrite(RED_WEST, LOW);
-  digitalWrite(GREEN_WEST, HIGH);
-}
-
-// Run one phase, then return to the all-red clearance state.
-void runPhase(bool northSouthPhase, unsigned long greenTimeMs) {
-  if (northSouthPhase) {
-    setNorthSouthGreen();
-    Serial.print(F("North/South GREEN for "));
-  } else {
-    setEastWestGreen();
-    Serial.print(F("East/West GREEN for "));
-  }
-
-  Serial.print(greenTimeMs);
+  Serial.print(F("Phase: Group A (DIST3+DIST2) GREEN for "));
+  Serial.print(greenMs);
   Serial.println(F(" ms"));
-  delay(greenTimeMs);
 
-  setAllRed();
-  Serial.println(F("All RED clearance interval"));
-  delay(ALL_RED_MS);
+  delay(greenMs);
+  setStopGapState();
+  delay(PHASE_GAP_MS);
+}
+
+void runPairB_Phase(unsigned long greenMs) {
+  // Group B (DIST1 + DIST4): D3 GREEN on through the 74HC04 inverter.
+  digitalWrite(PIN_GRN_D4_D3, LOW);
+  digitalWrite(PIN_RED_D2, HIGH);
+  digitalWrite(PIN_RED_D1, HIGH);
+
+  Serial.print(F("Phase: Group B (DIST1+DIST4) GREEN for "));
+  Serial.print(greenMs);
+  Serial.println(F(" ms"));
+
+  delay(greenMs);
+  setStopGapState();
+  delay(PHASE_GAP_MS);
 }
 
 void setup() {
   Serial.begin(9600);
 
-  pinMode(TRIG_NORTH, OUTPUT); pinMode(ECHO_NORTH, INPUT);
-  pinMode(TRIG_SOUTH, OUTPUT); pinMode(ECHO_SOUTH, INPUT);
-  pinMode(TRIG_EAST, OUTPUT);  pinMode(ECHO_EAST, INPUT);
-  pinMode(TRIG_WEST, OUTPUT);  pinMode(ECHO_WEST, INPUT);
+  int trigPins[] = {TRIG_S1, TRIG_S2, TRIG_S3, TRIG_S4};
+  int echoPins[] = {ECHO_S1, ECHO_S2, ECHO_S3, ECHO_S4};
 
-  pinMode(RED_NORTH, OUTPUT);   pinMode(GREEN_NORTH, OUTPUT);
-  pinMode(RED_SOUTH, OUTPUT);   pinMode(GREEN_SOUTH, OUTPUT);
-  pinMode(RED_EAST, OUTPUT);    pinMode(GREEN_EAST, OUTPUT);
-  pinMode(RED_WEST, OUTPUT);    pinMode(GREEN_WEST, OUTPUT);
+  for (int i = 0; i < 4; i++) {
+    pinMode(trigPins[i], OUTPUT);
+    pinMode(echoPins[i], INPUT);
+  }
 
-  setAllRed(); // Start in a safe state.
-  Serial.println(F("SmartFlow four-way controller ready."));
+  pinMode(PIN_RED_D2, OUTPUT);
+  pinMode(PIN_GRN_D4_D3, OUTPUT);
+  pinMode(PIN_RED_D1, OUTPUT);
+
+  setStopGapState();
+  Serial.println(F("SmartFlow ready."));
 }
 
 void loop() {
-  // Poll sensors sequentially to reduce ultrasonic cross-talk.
-  long northDistance = readDistanceCm(TRIG_NORTH, ECHO_NORTH);
-  long southDistance = readDistanceCm(TRIG_SOUTH, ECHO_SOUTH);
-  long eastDistance  = readDistanceCm(TRIG_EAST, ECHO_EAST);
-  long westDistance  = readDistanceCm(TRIG_WEST, ECHO_WEST);
+  long d1, d2, d3, d4;
 
-  int northSouthDemand = pairDemand(northDistance, southDistance);
-  int eastWestDemand = pairDemand(eastDistance, westDistance);
+  int demandA = computePairDemand(
+    TRIG_S1, ECHO_S1, TRIG_S2, ECHO_S2, d1, d2
+  );
+  int demandB = computePairDemand(
+    TRIG_S3, ECHO_S3, TRIG_S4, ECHO_S4, d3, d4
+  );
 
-  Serial.print(F("N:")); Serial.print(northDistance);
-  Serial.print(F(" S:")); Serial.print(southDistance);
-  Serial.print(F(" E:")); Serial.print(eastDistance);
-  Serial.print(F(" W:")); Serial.print(westDistance);
-  Serial.print(F(" | NS demand=")); Serial.print(northSouthDemand);
-  Serial.print(F(" EW demand=")); Serial.println(eastWestDemand);
+  int s3Pts = singleSensorDemand(d1); // DIST3
+  int s2Pts = singleSensorDemand(d2); // DIST2
+  int s1Pts = singleSensorDemand(d3); // DIST1
+  int s4Pts = singleSensorDemand(d4); // DIST4
 
-  bool chooseNorthSouth;
-  if (northSouthDemand &gt; 0 &amp;&amp; eastWestDemand &gt; 0) {
-    // If both pairs have traffic, alternate phases to prevent starvation.
-    // The busier pair still receives a longer green interval below.
-    chooseNorthSouth = nextPhaseNorthSouth;
-    nextPhaseNorthSouth = !nextPhaseNorthSouth;
-  } else if (northSouthDemand &gt; 0) {
-    chooseNorthSouth = true;
-  } else if (eastWestDemand &gt; 0) {
-    chooseNorthSouth = false;
+  Serial.print(F("DIST3:")); Serial.print(d1);
+  Serial.print(F("cm(")); Serial.print(s3Pts); Serial.print(F(") "));
+  Serial.print(F("DIST2:")); Serial.print(d2);
+  Serial.print(F("cm(")); Serial.print(s2Pts); Serial.print(F(") "));
+  Serial.print(F("DIST1:")); Serial.print(d3);
+  Serial.print(F("cm(")); Serial.print(s1Pts); Serial.print(F(") "));
+  Serial.print(F("DIST4:")); Serial.print(d4);
+  Serial.print(F("cm(")); Serial.print(s4Pts); Serial.print(F(") | "));
+
+  Serial.print(F("Demand A=")); Serial.print(demandA);
+  Serial.print(F(" B=")); Serial.print(demandB);
+
+  if (demandA >= demandB) {
+    unsigned long greenTime = calculateGreenDuration(demandA, demandB);
+    Serial.print(F(" -> Winner: A ("));
+    Serial.print(greenTime);
+    Serial.println(F("ms)"));
+    runPairA_Phase(greenTime);
   } else {
-    // If neither pair has detected traffic, alternate the default phase.
-    chooseNorthSouth = nextPhaseNorthSouth;
-    nextPhaseNorthSouth = !nextPhaseNorthSouth;
+    unsigned long greenTime = calculateGreenDuration(demandB, demandA);
+    Serial.print(F(" -> Winner: B ("));
+    Serial.print(greenTime);
+    Serial.println(F("ms)"));
+    runPairB_Phase(greenTime);
   }
-
-  unsigned long greenTime;
-  if (chooseNorthSouth) {
-    greenTime = calculateGreenTime(northSouthDemand, eastWestDemand);
-  } else {
-    greenTime = calculateGreenTime(eastWestDemand, northSouthDemand);
-  }
-
-  runPhase(chooseNorthSouth, greenTime);
-}
-</code></pre>
+}</code></pre>
     </div>
     <script>
       function copyCode() {
@@ -431,7 +396,7 @@ void loop() {
 
   <section id="prototype">
     <h2>Prototype</h2>
-    <p>The team plans to build the four-way intersection model using cardboard, construction paper, wooden houses, and LEGO minifigures. Mount one ultrasonic sensor at each road approach and place the Arduino Uno and breadboard in an accessible central or edge-mounted electronics area.</p>
+    <p>We are making the four-way model from cardboard, coloured paper, wooden houses, and LEGO minifigures. Each ultrasonic sensor will face one road. The Arduino Uno and breadboard will sit where we can reach them while testing.</p>
     <p><strong>Physical prototype photo:</strong> Add a clear photograph of the assembled four-sensor Uno prototype here after the breadboard wiring and testing are complete. The image below is the current four-sensor Tinkercad draft, not a photograph of the final physical build. Add a separate photograph of the completed breadboard prototype after assembly.</p>
     <img id="prototypeImage" src="image(1).webp" alt="Current four-sensor Tinkercad draft; physical prototype photo still required">
   </section>
@@ -448,15 +413,15 @@ void loop() {
       <li>Repeat each scenario several times and record successes, false detections, and response time.</li>
     </ol>
     <h3>Results</h3>
-    <p>Final test measurements have not yet been supplied. Add the actual measured distances, expected and observed LED states, pass/fail results, and any timing values after testing. Do not enter estimated results as if they were measured.</p>
+    <p>We have not added final test results yet. After testing, we will write down the distances we tried, which lights turned on, and whether each test worked. We will only put in results we actually measured.</p>
     <h3>Potential improvements</h3>
     <ul><li>Average or filter repeated sensor readings to reduce false detections.</li><li>Adjust sensor angles and mounting height to narrow each lane's detection zone.</li><li>Add a maximum green interval and a fairness rule to prevent one direction from being ignored.</li></ul>
   </section>
 
   <section id="reflection">
     <h2>Reflection on Challenges &amp; Solutions</h2>
-    <p>Likely engineering challenges include ultrasonic cross-talk between nearby sensors, false readings from angled objects, and managing safe signal transitions with only red and green LEDs. The planned solutions are to trigger sensors sequentially, calibrate the detection zones using the model vehicles, reject invalid readings, and use an all-red clearance period before changing the active phase.</p>
-    <p>After the physical build, replace this planned reflection with the team's actual challenges, the troubleshooting steps taken, and what was learned during testing.</p>
+    <p>We may run into problems with sensors picking up each other's signals, getting strange readings from angled objects, or switching the lights safely. We can test the sensors one at a time, adjust where they point, ignore readings that time out, and check the light changes carefully.</p>
+    <p>Once we finish building and testing, we will update this section with the problems we actually ran into and how we fixed them.</p>
   </section>
 
   <section id="references">
