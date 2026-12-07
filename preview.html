@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SmartFlow Traffic Light Optimizer</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cpp.min.js"></script>
+<link href="img/favicon.png" rel="icon" type="image/png"/>
+<link href="preview.css" rel="stylesheet">
+<script>
+    window.addEventListener("beforeprint", () => {
+      const proto = document.getElementById("prototypeImage");
+      const printHeroImg = document.querySelector("#print-hero img");
+      if (proto && printHeroImg) printHeroImg.src = proto.src;
+    });
+  </script>
+</link></head>
+<body>
+<nav id="menu">
+<h3>Menu</h3>
+<ul>
+<li><a href="#top">Title</a></li>
+<li><a href="#information">Project Information</a></li>
+<li><a href="#introduction">Introduction</a></li>
+<li><a href="#block-diagram">System Block Diagram</a></li>
+<li><a href="#circuit-diagram">Circuit</a></li>
+<li><a href="#environment">Environment</a></li>
+<li><a href="#bom">BoM</a></li>
+<li><a href="#code">Arduino Code</a></li>
+<li><a href="#prototype">Prototype</a></li>
+<li><a href="#testing">Testing</a></li>
+<li><a href="#reflection">Reflection</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+</nav>
+<button class="print-button" onclick="window.print()" style="position:fixed;bottom:24px;right:24px;padding:10px 16px;background:#2563eb;color:white;border:0;border-radius:8px;cursor:pointer;z-index:2000;">Print This Page</button>
+<h1 id="top">SmartFlow Traffic Light Optimizer</h1>
+<div id="print-hero" style="display:none;"><img alt="SmartFlow prototype" src=""/></div>
+<section id="information">
+<h2>Project Information</h2>
+<p><strong>Course:</strong> TECH 117 — Computer Engineering Technology</p>
+<p><strong>Instructor:</strong> Ph.D. Ana Rodrigues</p>
+<p><strong>Project Group:</strong> Group 06 — SmartTraffic Alert Team</p>
+<p><strong>Team Members:</strong></p>
+<ul><li>Phuong Xuan Mai</li><li>Tyler Tran</li><li>Michael Gorlov</li><li>Jide Aromolaran</li></ul>
+</section>
+<section id="introduction"><h2>Introduction &amp; Problem Context</h2><p>Traffic lights often run on a timer, even when one road is busier than another. We wanted to make a small intersection that changes its lights based on nearby cars.</p><h2>Project Purpose</h2><p>Our goal is to use four ultrasonic sensors and an Arduino Uno to make traffic lights respond to traffic. This is a classroom model.</p><h2>Goals &amp; Success Criteria</h2><ul><li>Detect cars on each of the four roads.</li><li>Compare the sensor readings and give the busier road pair more green time.</li><li>Check that the lights change correctly.</li></ul><h2>System Requirements</h2><ul><li>Arduino Uno and four ultrasonic sensors.</li><li>Red and green traffic lights.</li><li>A four-way model intersection.</li></ul></section>
+<section id="block-diagram"><h2>System Block Diagram</h2><p>The sensors measure distance. The Arduino compares the readings and controls the lights.</p><div style="border:1px solid #888;padding:15px;text-align:center"><p>4 Ultrasonic Sensors</p><p>↓</p><p><strong>Arduino Uno</strong><br/>Read distances and choose a road pair</p><p>↓</p><p>Red and Green LEDs</p></div></section>
+<section id="circuit-diagram"><h2>Circuit Diagram &amp; Schematics</h2><p>This is our four-sensor Tinkercad circuit. It uses an Arduino Uno and a 74HC04 inverter to control the lights.</p><img alt="Four-sensor Tinkercad circuit" src="image(1).webp" style="max-width:100%"/><p>The sensors connect to pins D2–D9. The LED circuit uses D10–D12. Each LED needs a resistor and all parts share a ground. We still need to check the final wiring against the code.</p></section>
+<section id="environment"><h2>Environmental Impact Assessment &amp; Technology Comparison</h2><p>We chose ultrasonic sensors because they are easy to use and work in the dark. We also reused cardboard and model houses to reduce waste.</p><table><thead><tr><th>Feature</th><th>Ultrasonic</th><th>Infrared</th></tr></thead><tbody><tr><td>Advantages</td><td>Works in the dark; measures distance.</td><td>Small and useful for short distances.</td></tr><tr><td>Disadvantages</td><td>Nearby sensors can interfere with each other.</td><td>Light and surface colour can affect readings.</td></tr><tr><td>Environment</td><td>Reusable electronics.</td><td>Reusable electronics; recycle as e-waste.</td></tr></tbody></table></section>
+<section id="bom">
+<h2>Bill of Materials (BoM)</h2>
+<p>Estimated prices in Canadian dollars, before tax and shipping. Some parts are already available from our kit. The quantities of LEDs and resistors are our planned materials.</p>
+<table>
+<thead><tr><th>Item</th><th>Qty Used</th><th>Specifications / Purpose</th><th>Unit / Pack Cost (CAD)</th><th>Extended Cost (CAD)</th><th>Supplier / Backup</th><th>Wiring / Setup Notes</th></tr></thead>
+<tbody>
+<tr><td>Arduino Uno-compatible board</td><td>1</td><td>5V, ATmega328P, 16 MHz</td><td>$15.00 (estimate)</td><td>$15.00</td><td><a href="https://www.sayal.com/" rel="noopener noreferrer" target="_blank">Sayal Electronics</a> / <a href="https://www.digikey.ca/" rel="noopener noreferrer" target="_blank">DigiKey Canada</a> (check stock and exact model)</td><td>USB power; D2–D9 for sensors, D10–D12 for lights.</td></tr>
+<tr><td>HC-SR04 Ultrasonic Distance Sensor</td><td>4</td><td>5V, about 2–400 cm, TRIG/ECHO</td><td>$6.95 each</td><td>$27.80</td><td><a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" rel="noopener noreferrer" target="_blank">Sayal Electronics</a></td><td>Connect 5V, GND, TRIG and ECHO.</td></tr>
+<tr><td>Red LED, 5mm</td><td>4</td><td>5 mm red LED</td><td>$0.56 each</td><td>$2.24</td><td><a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" rel="noopener noreferrer" target="_blank">DigiKey Canada</a></td><td>Use a resistor in series.</td></tr>
+<tr><td>Green LED, 5mm</td><td>4</td><td>5 mm green LED</td><td>$0.46 each</td><td>$1.84</td><td><a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" rel="noopener noreferrer" target="_blank">DigiKey Canada</a></td><td>Use a resistor in series.</td></tr>
+<tr><td>220Ω resistor, 1/4W</td><td>8 used (buy 10-pack)</td><td>220 Ω, 1/4 W</td><td>$1.45 / 10-pack</td><td>$1.45</td><td><a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/" rel="noopener noreferrer" target="_blank">PiShop.ca</a></td><td>One per LED.</td></tr>
+<tr><td>Breadboard</td><td>1</td><td>Solderless breadboard</td><td>$5.00</td><td>$5.00</td><td><a href="https://makerstore.ca/products/breadboard" rel="noopener noreferrer" target="_blank">uOttawa Makerstore</a></td><td>Connect power and ground rails.</td></tr>
+<tr><td>Cardboard</td><td>1 piece / supply</td><td>Reused cardboard</td><td>Free</td><td>$0.00</td><td>Existing group / classroom material</td><td>Base and buildings.</td></tr>
+<tr><td>LEGO minifigures</td><td>2</td><td>Decorative figures</td><td>Free</td><td>$0.00</td><td>Existing group materials</td><td>Decoration only.</td></tr>
+<tr><td>Wooden houses</td><td>6</td><td>Miniature houses</td><td>Free</td><td>$0.00</td><td>Existing group materials</td><td>Keep out of sensor paths.</td></tr>
+<tr><td>Colored construction paper</td><td>1 pack / sheet supply</td><td>Coloured paper</td><td>$4.00 (team estimate)</td><td>$4.00</td><td><a href="https://www.staples.ca/products/25305-en-hilroy-construction-paper-9-x-12-assorted-96-sheets" rel="noopener noreferrer" target="_blank">Staples Canada</a></td><td>Roads and scenery.</td></tr>
+<tr><td>74HC04 inverter</td><td>1</td><td>14-pin hex inverter, 5V logic</td><td>$2.00 estimate</td><td>$2.00</td><td><a href="https://shop.sayal.com/products/74hc04-2">Supplier</a></td><td>Controls the opposite green output.</td></tr><tr><td>Jumper wires</td><td>1 pack</td><td>Breadboard jumper wires</td><td>$5.00 estimate</td><td>$5.00</td><td><a href="https://makerstore.ca/collections/circuitry-essentials">Supplier</a></td><td>Connect sensors, LEDs and board.</td></tr></tbody>
+<tfoot><tr><td colspan="4"><strong>Estimated purchased-material total (CAD)</strong></td><td>$64.33</td><td colspan="2">Before tax, shipping, and labour</td></tr></tfoot>
+</table>
+
+
+</section>
+<section id="code"><h2>Arduino Code &amp; Code Explanation</h2><p>Tyler Tran wrote the code for our current circuit. We split it into smaller functions to make it easier to test.</p><ul><li><code>readDistanceCm()</code> measures the distance to an object.</li><li><code>singleSensorDemand()</code> gives closer objects within 40 cm a higher score.</li><li><code>computePairDemand()</code> adds the scores of two sensors.</li><li><code>calculateGreenDuration()</code> sets the green-light time.</li><li>The main loop compares both groups and selects the one with the higher score. Group A wins ties.</li></ul><p>The current code uses a 4–9 second green phase and a one-second gap. The inverter keeps one green LED on during the gap, so this part still needs improvement.</p><div class="code-container" style="position:relative"><pre class="line-numbers"><code class="language-cpp" id="arduinoCode">// SmartFlow - Arduino Traffic Light Optimizer
+// Author: Tyler Tran
+//
+// Pin mapping:
+// DIST3 sensor: D2 (TRIG), D3 (ECHO)
+// DIST2 sensor: D4 (TRIG), D5 (ECHO)
+// DIST1 sensor: D6 (TRIG), D7 (ECHO)
+// DIST4 sensor: D8 (TRIG), D9 (ECHO)
+//
+// D10 -&gt; D2 RED
+// D11 -&gt; D4 GREEN directly and 74HC04 Gate 1 (1A -&gt; 1Y) -&gt; D3 GREEN (inverted)
+// D12 -&gt; D1 RED
+
+// Ultrasonic sensor pins (TRIG, ECHO)
+const int TRIG_S1 = 2, ECHO_S1 = 3; // DIST3
+const int TRIG_S2 = 4, ECHO_S2 = 5; // DIST2
+const int TRIG_S3 = 6, ECHO_S3 = 7; // DIST1
+const int TRIG_S4 = 8, ECHO_S4 = 9; // DIST4
+
+// LED control pins
+const int PIN_RED_D2 = 10;          // Drives D2 RED via R3
+const int PIN_GRN_D4_D3 = 11;       // D4 GREEN directly and D3 GREEN through 74HC04
+const int PIN_RED_D1 = 12;          // Drives D1 RED via R4
+
+// Traffic timing settings
+const int DETECT_DIST_CM = 40;
+const unsigned long MIN_GREEN_MS = 3000;
+const unsigned long MAX_GREEN_MS = 9000;
+const unsigned long BASE_GREEN_MS = 4000;
+const unsigned long PHASE_GAP_MS = 1000;
+
+int singleSensorDemand(long distCm) {
+  if (distCm &gt; 0 &amp;&amp; distCm &lt;= DETECT_DIST_CM) {
+    return 1 + (DETECT_DIST_CM - distCm) / 10;
+  }
+  return 0;
+}
+
+long readDistanceCm(int trigPin, int echoPin) {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  long duration = pulseIn(echoPin, HIGH, 25000);
+  if (duration == 0) return 999;
+
+  return (duration * 0.0343) / 2;
+}
+
+int computePairDemand(int trigA, int echoA, int trigB, int echoB,
+                      long &amp;distA, long &amp;distB) {
+  distA = readDistanceCm(trigA, echoA);
+  distB = readDistanceCm(trigB, echoB);
+
+  int demand = 0;
+  if (distA &gt; 0 &amp;&amp; distA &lt;= DETECT_DIST_CM) {
+    demand += singleSensorDemand(distA);
+  }
+  if (distB &gt; 0 &amp;&amp; distB &lt;= DETECT_DIST_CM) {
+    demand += singleSensorDemand(distB);
+  }
+  return demand;
+}
+
+unsigned long calculateGreenDuration(int activeDemand, int otherDemand) {
+  int diff = activeDemand - otherDemand;
+  long duration = (long)BASE_GREEN_MS + (long)diff * 1000L;
+
+  if (duration &lt; (long)MIN_GREEN_MS) duration = MIN_GREEN_MS;
+  if (duration &gt; (long)MAX_GREEN_MS) duration = MAX_GREEN_MS;
+
+  return (unsigned long)duration;
+}
+
+void setStopGapState() {
+  // D11 LOW turns D4 GREEN off but makes the inverted D3 GREEN output HIGH.
+  digitalWrite(PIN_GRN_D4_D3, LOW);
+  digitalWrite(PIN_RED_D2, HIGH);
+  digitalWrite(PIN_RED_D1, HIGH);
+}
+
+void runPairA_Phase(unsigned long greenMs) {
+  // Group A (DIST3 + DIST2): D4 GREEN on; D3 GREEN off.
+  digitalWrite(PIN_GRN_D4_D3, HIGH);
+  digitalWrite(PIN_RED_D2, LOW);
+  digitalWrite(PIN_RED_D1, LOW);
+
+  Serial.print(F("Phase: Group A (DIST3+DIST2) GREEN for "));
+  Serial.print(greenMs);
+  Serial.println(F(" ms"));
+
+  delay(greenMs);
+  setStopGapState();
+  delay(PHASE_GAP_MS);
+}
+
+void runPairB_Phase(unsigned long greenMs) {
+  // Group B (DIST1 + DIST4): D3 GREEN on through the 74HC04 inverter.
+  digitalWrite(PIN_GRN_D4_D3, LOW);
+  digitalWrite(PIN_RED_D2, HIGH);
+  digitalWrite(PIN_RED_D1, HIGH);
+
+  Serial.print(F("Phase: Group B (DIST1+DIST4) GREEN for "));
+  Serial.print(greenMs);
+  Serial.println(F(" ms"));
+
+  delay(greenMs);
+  setStopGapState();
+  delay(PHASE_GAP_MS);
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  int trigPins[] = {TRIG_S1, TRIG_S2, TRIG_S3, TRIG_S4};
+  int echoPins[] = {ECHO_S1, ECHO_S2, ECHO_S3, ECHO_S4};
+
+  for (int i = 0; i &lt; 4; i++) {
+    pinMode(trigPins[i], OUTPUT);
+    pinMode(echoPins[i], INPUT);
+  }
+
+  pinMode(PIN_RED_D2, OUTPUT);
+  pinMode(PIN_GRN_D4_D3, OUTPUT);
+  pinMode(PIN_RED_D1, OUTPUT);
+
+  setStopGapState();
+  Serial.println(F("SmartFlow ready."));
+}
+
+void loop() {
+  long d1, d2, d3, d4;
+
+  int demandA = computePairDemand(
+    TRIG_S1, ECHO_S1, TRIG_S2, ECHO_S2, d1, d2
+  );
+  int demandB = computePairDemand(
+    TRIG_S3, ECHO_S3, TRIG_S4, ECHO_S4, d3, d4
+  );
+
+  int s3Pts = singleSensorDemand(d1); // DIST3
+  int s2Pts = singleSensorDemand(d2); // DIST2
+  int s1Pts = singleSensorDemand(d3); // DIST1
+  int s4Pts = singleSensorDemand(d4); // DIST4
+
+  Serial.print(F("DIST3:")); Serial.print(d1);
+  Serial.print(F("cm(")); Serial.print(s3Pts); Serial.print(F(") "));
+  Serial.print(F("DIST2:")); Serial.print(d2);
+  Serial.print(F("cm(")); Serial.print(s2Pts); Serial.print(F(") "));
+  Serial.print(F("DIST1:")); Serial.print(d3);
+  Serial.print(F("cm(")); Serial.print(s1Pts); Serial.print(F(") "));
+  Serial.print(F("DIST4:")); Serial.print(d4);
+  Serial.print(F("cm(")); Serial.print(s4Pts); Serial.print(F(") | "));
+
+  Serial.print(F("Demand A=")); Serial.print(demandA);
+  Serial.print(F(" B=")); Serial.print(demandB);
+
+  if (demandA &gt;= demandB) {
+    unsigned long greenTime = calculateGreenDuration(demandA, demandB);
+    Serial.print(F(" -&gt; Winner: A ("));
+    Serial.print(greenTime);
+    Serial.println(F("ms)"));
+    runPairA_Phase(greenTime);
+  } else {
+    unsigned long greenTime = calculateGreenDuration(demandB, demandA);
+    Serial.print(F(" -&gt; Winner: B ("));
+    Serial.print(greenTime);
+    Serial.println(F("ms)"));
+    runPairB_Phase(greenTime);
+  }
+}
+</code></pre></div></section>
+<section id="prototype"><h2>Prototype</h2><p>We built a small city intersection using cardboard, coloured paper, houses and toy cars. The Arduino, breadboard and sensors are connected in the middle so we can reach the wires during testing.</p><img alt="Photo of our physical SmartFlow prototype" id="prototypeImage" src="prototype.webp" style="max-width:100%;height:auto"/><p>Our physical model during assembly.</p></section>
+<section id="testing"><h2>Testing Procedures, Results &amp; Improvements</h2><h3>Test procedure</h3><ol><li>Check the wiring and power on the Arduino.</li><li>Move a toy car in front of each sensor.</li><li>Check the distance in the Serial Monitor.</li><li>Move cars between roads and check which lights turn on.</li></ol><h3>Results</h3><p>The model has been assembled. Final sensor and light test results still need to be recorded.</p><h3>Potential improvements</h3><p>Adjust sensor positions, tidy the wires and improve the light timing.</p></section>
+<section id="reflection"><h2>Reflection on Challenges &amp; Solutions</h2><h3>Conclusion</h3><p>This project helped us understand how sensor readings can be used to control traffic lights. One challenge in the current design is that the inverter keeps one green light on during the gap. We still need to fix and test that part.</p><p>In the future, we could add yellow lights, improve the timing so both road pairs get a turn, and make the wiring cleaner.</p></section>
+<section id="references">
+<h2>References</h2>
+<ul>
+<li>Arduino. (n.d.). <em>Uno Rev3 technical specifications.</em> <a href="https://docs.arduino.cc/hardware/uno-rev3" rel="noopener noreferrer" target="_blank">Arduino Documentation</a>.</li>
+<li>Sayal Electronics. (n.d.). <em>Arduino Uno Rev3 listing.</em> <a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" rel="noopener noreferrer" target="_blank">Sayal Electronics</a>.</li>
+<li>Sayal Electronics. (n.d.). <em>HC-SR04 ultrasonic sensor listing.</em> <a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" rel="noopener noreferrer" target="_blank">Sayal Electronics</a>.</li>
+<li>DigiKey Canada. (n.d.). <em>Everlight EALP05RDGRA2 5mm red LED.</em> <a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" rel="noopener noreferrer" target="_blank">DigiKey Canada</a>.</li>
+<li>DigiKey Canada. (n.d.). <em>Cree C503B-GAN-CB0F0791 5mm green LED.</em> <a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" rel="noopener noreferrer" target="_blank">DigiKey Canada</a>.</li>
+<li>PiShop.ca. (n.d.). <em>220Ω 1/4W 5% resistor, pack of 10.</em> <a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/" rel="noopener noreferrer" target="_blank">PiShop.ca</a>.</li>
+<li>uOttawa Makerstore. (n.d.). <em>Breadboard.</em> <a href="https://makerstore.ca/products/breadboard" rel="noopener noreferrer" target="_blank">uOttawa Makerstore</a>.</li>
+<li>Staples Canada. (n.d.). <em>Hilroy assorted construction paper.</em> <a href="https://www.staples.ca/products/25305-en-hilroy-construction-paper-9-x-12-assorted-96-sheets" rel="noopener noreferrer" target="_blank">Staples Canada</a>.</li>
+</ul>
+</section>
+</body>
+</html>
