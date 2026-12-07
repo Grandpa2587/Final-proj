@@ -47,12 +47,12 @@
     <p><strong>Instructor:</strong> Ph.D. Ana Rodrigues</p>
     <p><strong>Project Group:</strong> Group 06 — SmartTraffic Alert Team</p>
     <p><strong>Team Members:</strong></p>
-    <ul><li>Xuan</li><li>Tyler</li><li>Michael</li><li>Jide</li></ul>
+    <ul><li>Phuong Xuan Mai</li><li>Tyler Tran</li><li>Michael Gorlov</li><li>Jide Aromolaran</li></ul>
   </section>
 
   <section id="introduction">
     <h2>Introduction &amp; Problem Context</h2>
-    <p>Many intersections use fixed traffic-light timing even when one road has a much longer queue than another. This can leave a lightly used direction waiting while vehicles build up on a busier approach. SmartFlow is a tabletop four-way traffic-light optimizer that uses one ultrasonic distance sensor per approach to estimate whether vehicles are waiting. An Arduino Mega 2560 processes the four sensor readings and controls red and green indicator LEDs for the four directions.</p>
+    <p>Many intersections use fixed traffic-light timing even when one road has a much longer queue than another. This can leave a lightly used direction waiting while vehicles build up on a busier approach. SmartFlow is a tabletop four-way traffic-light optimizer that uses one ultrasonic distance sensor per approach to estimate whether vehicles are waiting. An Arduino Uno processes the four sensor readings and controls red and green indicator LEDs for the four directions.</p>
     <h2>Project Purpose</h2>
     <p>The purpose is to demonstrate how sensor-based traffic detection can make signal timing more responsive than a simple fixed cycle. The model is an educational prototype and is not intended to control real public-road traffic.</p>
     <h2>Goals &amp; Success Criteria</h2>
@@ -68,7 +68,7 @@
     <ul>
       <li>Four vehicle-detection zones, one for each approach: North, South, East, and West.</li>
       <li>Four red LEDs and four green LEDs, with one red/green pair per direction.</li>
-      <li>Arduino Mega 2560 controller and one shared ground reference.</li>
+      <li>Arduino Uno controller and one shared ground reference.</li>
       <li>No pedestrian push buttons or pedestrian indicators are included in this build.</li>
     </ul>
   </section>
@@ -80,7 +80,7 @@
       <p><strong>North HC-SR04</strong> &nbsp; <strong>South HC-SR04</strong> &nbsp; <strong>East HC-SR04</strong> &nbsp; <strong>West HC-SR04</strong></p>
       <p>↓ sensor readings (trigger / echo) ↓</p>
       <div style="border:2px solid #2563eb;padding:14px;margin:12px auto;max-width:520px;border-radius:8px;">
-        <strong>Arduino Mega 2560</strong><br>
+        <strong>Arduino Uno</strong><br>
         Read sensors → estimate lane demand → select phase → enforce green / all-red timing
       </div>
       <p>↓ LED control outputs ↓</p>
@@ -92,14 +92,14 @@
 
   <section id="circuit-diagram">
     <h2>Circuit Diagram &amp; Schematics</h2>
-    <p>The current Tinkercad image supplied by the team is an earlier single-sensor Arduino Uno placeholder. It is included for reference only and is <strong>not</strong> the final four-sensor Mega 2560 schematic. Replace it with the completed four-sensor circuit screenshot after the final circuit is built and tested.</p>
-    <img src="tinkercad.png" alt="Earlier placeholder Tinkercad circuit showing one ultrasonic sensor and an Arduino Uno">
+    <p>The image below is the team's current four-sensor Tinkercad draft using an Arduino Uno. It shows four HC-SR04 sensors, but its 74HC04 inverter and LED connections must be updated before it matches the final firmware. The final design uses eight independently controlled LEDs and does not require the inverter.</p>
+    <img src="image(1).webp" alt="Current four-sensor Arduino Uno Tinkercad draft circuit">
     <h3>Planned wiring arrangement</h3>
     <ul>
       <li>Each HC-SR04 uses 5V, GND, one trigger pin, and one echo pin. Four sensors therefore require eight digital signal pins.</li>
-      <li>Each LED connects to its own Arduino output through one 220Ω current-limiting resistor. Four red plus four green LEDs require eight resistors.</li>
+      <li>Each of the four red and four green LEDs connects to its own Arduino output through a separate 220Ω current-limiting resistor (eight resistors total).</li>
       <li>All sensor grounds and LED circuit grounds must connect to Arduino GND.</li>
-      <li>Assign and document the final Mega pin numbers in the verified firmware and final schematic before the demo.</li>
+      <li>Use the pin map in the Arduino Code section: sensors use D2–D9; LEDs use A0–A3 and D10–D13. A0–A3 operate as digital outputs on the Uno.</li>
     </ul>
     <p><strong>Sensor interference precaution:</strong> trigger the ultrasonic sensors one at a time, with a short gap between readings, so one sensor is less likely to receive another sensor's echo.</p>
   </section>
@@ -123,8 +123,8 @@
     <table>
       <thead><tr><th>Item</th><th>Qty Used</th><th>Specifications / Purpose</th><th>Unit / Pack Cost (CAD)</th><th>Extended Cost (CAD)</th><th>Supplier / Backup</th><th>Wiring / Setup Notes</th></tr></thead>
       <tbody>
-        <tr><td>Arduino Mega 2560 Rev3</td><td>1</td><td>ATmega2560; 5V logic; 54 digital I/O; 16 analog inputs; 16MHz. Main controller for 4 sensors and 8 LEDs.</td><td>$94.95</td><td>$94.95</td><td><a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" target="_blank" rel="noopener noreferrer">Sayal Electronics</a></td><td>Power through USB for development. Keep sensor and LED grounds common. Mega has ample digital pins for the planned I/O.</td></tr>
-        <tr><td>HC-SR04 Ultrasonic Distance Sensor</td><td>4</td><td>5V module; typical published range about 2–450cm; trigger/echo interface; narrow ultrasonic beam.</td><td>$6.95 each</td><td>$27.80</td><td><a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" target="_blank" rel="noopener noreferrer">Sayal Electronics</a></td><td>Each sensor: VCC to 5V, GND to GND, TRIG and ECHO to separate Mega digital pins. Read sensors sequentially to reduce cross-talk.</td></tr>
+        <tr><td>Arduino Uno-compatible board</td><td>1</td><td>ATmega328P-compatible Uno form factor; 5V logic; 14 digital I/O (6 PWM) and 6 analog inputs; 16MHz typical. Confirm exact clone specification before purchase.</td><td>$15.00 (estimate)</td><td>$15.00</td><td><a href="https://www.sayal.com/" target="_blank" rel="noopener noreferrer">Sayal Electronics</a> / <a href="https://www.digikey.ca/" target="_blank" rel="noopener noreferrer">DigiKey Canada</a> (check stock and exact model)</td><td>Use USB 5V for development. Sensors use D2–D9; LED outputs use A0–A3 and D10–D13. Join all grounds. Do not use D0/D1 because Serial Monitor uses them.</td></tr>
+        <tr><td>HC-SR04 Ultrasonic Distance Sensor</td><td>4</td><td>5V module; typical published range about 2–450cm; trigger/echo interface; narrow ultrasonic beam.</td><td>$6.95 each</td><td>$27.80</td><td><a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" target="_blank" rel="noopener noreferrer">Sayal Electronics</a></td><td>Each sensor: VCC to 5V, GND to GND, TRIG and ECHO to separate Uno digital pins. Read sensors sequentially to reduce cross-talk.</td></tr>
         <tr><td>Red LED, 5mm</td><td>4</td><td>Everlight EALP05RDGRA2; 5mm through-hole red LED; 2V typical forward voltage; 20mA test current.</td><td>$0.56 each</td><td>$2.24</td><td><a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" target="_blank" rel="noopener noreferrer">DigiKey Canada</a></td><td>Connect each LED through its own 220Ω resistor. Confirm polarity: long leg is usually anode (+).</td></tr>
         <tr><td>Green LED, 5mm</td><td>4</td><td>Cree C503B-GAN-CB0F0791; 5mm through-hole green LED; use the datasheet forward-voltage/current limits for final resistor verification.</td><td>$0.46 each</td><td>$1.84</td><td><a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" target="_blank" rel="noopener noreferrer">DigiKey Canada</a></td><td>Connect each LED through its own 220Ω resistor. Do not connect an LED directly to an Arduino output without a resistor.</td></tr>
         <tr><td>220Ω resistor, 1/4W</td><td>8 used (buy 10-pack)</td><td>Axial through-hole resistor; 220Ω, 1/4W, 5%; current limiting for each LED.</td><td>$1.45 / 10-pack</td><td>$1.45</td><td><a href="https://www.pishop.ca/product/resistor-220-ohm-14w-5-axial-pack-of-10/" target="_blank" rel="noopener noreferrer">PiShop.ca</a></td><td>One resistor in series with each of the 8 LEDs. Two extra resistors remain as spares.</td></tr>
@@ -134,11 +134,11 @@
         <tr><td>Wooden houses</td><td>6</td><td>Miniature scenery pieces for the intersection model.</td><td>Free</td><td>$0.00</td><td>Existing group materials</td><td>Position outside the ultrasonic sensor's intended lane detection area.</td></tr>
         <tr><td>Colored construction paper</td><td>1 pack / sheet supply</td><td>Colored paper for road markings, scenery, and model decoration.</td><td>$4.00 (team estimate)</td><td>$4.00</td><td><a href="https://www.staples.ca/products/25305-en-hilroy-construction-paper-9-x-12-assorted-96-sheets" target="_blank" rel="noopener noreferrer">Staples Canada</a></td><td>Use for road colour coding and visual lane markings; keep paper away from exposed electrical connections.</td></tr>
       </tbody>
-      <tfoot><tr><td colspan="4"><strong>Estimated purchased-material total (CAD)</strong></td><td><strong>$137.28</strong></td><td colspan="2">Before tax, shipping, and labour</td></tr></tfoot>
+      <tfoot><tr><td colspan="4"><strong>Estimated purchased-material total (CAD)</strong></td><td><strong>$57.33</strong></td><td colspan="2">Before tax, shipping, and labour</td></tr></tfoot>
     </table>
     <h3>Costing Notes</h3>
     <ul>
-      <li>The Mega 2560 price is the Sayal listing for the Arduino Mega 2560 Rev3. A compatible board may be cheaper, but confirm board version and USB interface before purchasing.</li>
+      <li>The Arduino Uno-compatible board is budgeted at $15 CAD as an estimate within the instructor-suggested $5–$20 generic-board range. Confirm the exact supplier listing, USB interface, and board revision before purchase.</li>
       <li>LED prices use separate DigiKey 5mm through-hole red and green part listings. Check current stock and the exact LED datasheets before ordering.</li>
       <li>The resistor estimate purchases a 10-pack, uses eight, and leaves two spares.</li>
       <li>Shipping, sales tax, transport, and labour are not included because they depend on the final order and pickup/delivery method.</li>
@@ -147,41 +147,293 @@
 
   <section id="code">
     <h2>Arduino Code &amp; Code Explanation</h2>
-    <p>The final firmware for the four-way Mega 2560 build must replace the earlier single-sensor placeholder. The earlier code screenshot is retained below only as a record of the initial sensor experiment; it is not the final SmartFlow firmware.</p>
-    <img src="code.png" alt="Screenshot of earlier single-sensor placeholder Arduino code">
-    <h3>Planned firmware subsystems</h3>
+    <h3>Week 6 — Coding and Prototype Development</h3>
+    <p>For Week 6, the SmartFlow firmware is divided into small subsystems instead of being written as one large block. The controller reads four ultrasonic sensors, estimates traffic demand for the two opposing road pairs, chooses a green phase, and inserts an all-red clearance interval before switching phases. This is a prototype control program for an Arduino Uno. It does not include pedestrian buttons or yellow LEDs.</p>
+
+    <h3>Subsystem Breakdown</h3>
     <ul>
-      <li><strong>Sensor subsystem:</strong> trigger each HC-SR04 in sequence, measure echo duration, convert it to distance, and reject timeout or out-of-range readings.</li>
-      <li><strong>Traffic estimation:</strong> convert each lane's measured distance into a simple traffic-present / traffic-not-present estimate. Calibrate thresholds using the physical model.</li>
-      <li><strong>Phase selection:</strong> compare lane demand and select a permitted direction or opposing pair, with a maximum green duration so other lanes are not starved.</li>
-      <li><strong>Signal output:</strong> set the selected lane's green LED on and all conflicting red LEDs on. Insert an all-red clearance interval before switching phases.</li>
-      <li><strong>Timing:</strong> use elapsed-time checks (for example, millis-based timing) rather than long blocking delays where practical, so sensor updates continue regularly.</li>
+      <li><strong>Sensor subsystem:</strong> Each HC-SR04 is triggered and read one at a time. Echo duration is converted to distance in centimetres. A timeout or out-of-range reading is treated as no detected vehicle.</li>
+      <li><strong>Traffic-demand subsystem:</strong> A distance of 40 cm or less adds demand points. A closer object receives a higher score. The two North/South sensors are combined and compared with the East/West pair.</li>
+      <li><strong>Decision subsystem:</strong> The pair with the higher demand receives the next green phase. If both pairs have detected traffic, the program alternates phases to prevent starvation; the busier pair receives a longer green interval.</li>
+      <li><strong>Signal subsystem:</strong> Each of the eight LEDs has its own Arduino output and 220Ω resistor. The selected opposing pair turns green while the other pair stays red.</li>
+      <li><strong>Timing subsystem:</strong> Green time is adjusted between 3 and 9 seconds. A 1-second all-red interval is used before the next phase.</li>
     </ul>
-    <h3>Control Flow</h3>
+
+    <h3>Pin Assignments — Arduino Uno</h3>
+    <table>
+      <thead><tr><th>Subsystem</th><th>Arduino pins</th><th>Connection</th></tr></thead>
+      <tbody>
+        <tr><td>North sensor</td><td>D2 / D3</td><td>TRIG / ECHO</td></tr>
+        <tr><td>South sensor</td><td>D4 / D5</td><td>TRIG / ECHO</td></tr>
+        <tr><td>East sensor</td><td>D6 / D7</td><td>TRIG / ECHO</td></tr>
+        <tr><td>West sensor</td><td>D8 / D9</td><td>TRIG / ECHO</td></tr>
+        <tr><td>North red / green</td><td>A0 / A1</td><td>Each LED through its own 220Ω resistor</td></tr>
+        <tr><td>South red / green</td><td>A2 / A3</td><td>Each LED through its own 220Ω resistor</td></tr>
+        <tr><td>East red / green</td><td>D10 / D11</td><td>Each LED through its own 220Ω resistor</td></tr>
+        <tr><td>West red / green</td><td>D12 / D13</td><td>Each LED through its own 220Ω resistor</td></tr>
+      </tbody>
+    </table>
+    <p><strong>Important circuit change:</strong> Remove the 74HC04 inverter and wire each of the eight LEDs to its own pin. The inverter arrangement in the current screenshot cannot independently turn all four green LEDs off during the all-red interval. A0–A3 can be used as digital pins on the Arduino Uno.</p>
+
+    <h3>Key Functions</h3>
+    <ul>
+      <li><code>readDistanceCm()</code> — sends the ultrasonic trigger pulse, reads the echo with a timeout, and returns the distance.</li>
+      <li><code>sensorDemand()</code> and <code>pairDemand()</code> — convert sensor distances into demand scores and combine the scores for opposing approaches.</li>
+      <li><code>calculateGreenTime()</code> — adjusts the green interval based on the difference between the two pair-demand scores.</li>
+      <li><code>setAllRed()</code> — turns all red LEDs on and all green LEDs off for a safe phase transition.</li>
+      <li><code>setNorthSouthGreen()</code> and <code>setEastWestGreen()</code> — activate only one permitted opposing pair.</li>
+      <li><code>runPhase()</code> — applies the selected green time and then returns the system to the all-red state.</li>
+      <li><code>setup()</code> and <code>loop()</code> — initialize the pins and repeatedly read sensors, compare demand, and run a traffic phase.</li>
+    </ul>
+
+    <h3>Program Flow Diagram</h3>
     <pre>START
-  ↓
-Initialize Mega pins and safe state (all red)
-  ↓
-Read North → South → East → West sensors sequentially
-  ↓
-Validate readings and estimate lane demand
-  ↓
-Select next allowed traffic phase
-  ↓
-Set all signals RED (clearance interval)
-  ↓
-Turn GREEN on for selected direction / permitted pair
-  ↓
-Continue reading sensors and enforce max-green / fairness rules
-  ↺ Repeat</pre>
-    <p><strong>Code status:</strong> Add the tested four-sensor Arduino C++ source code here once the final pin assignments and control logic are verified. Do not submit the old Uno one-sensor sketch as the completed four-way firmware.</p>
+  |
+  v
+Initialize sensor and LED pins
+Set all four directions to RED
+  |
+  v
+Read North, South, East, West sensors one at a time
+  |
+  v
+Convert valid distances into demand scores
+  |
+  v
+Compare North/South demand with East/West demand
+  |
+  +---- North/South higher or tie ----> North/South GREEN
+  |                                      East/West RED
+  |
+  +---- East/West higher ------------> East/West GREEN
+                                         North/South RED
+  |
+  v
+Hold GREEN for calculated 3–9 seconds
+  |
+  v
+Set ALL directions RED for 1 second
+  |
+  v
+Repeat sensor readings and decision cycle
+  ^
+  +--------------------------------------</pre>
+
+    <h3>Arduino C++ Firmware</h3>
+    <p>The code below is a corrected starting version for the pin assignments above. Before connecting power, update the Tinkercad circuit to match these pins exactly and test each sensor and LED separately. The code uses sequential sensor polling and blocking phase timing, which is suitable for this basic classroom prototype; a later version could use <code>millis()</code> for non-blocking timing.</p>
+    <div class="code-container" style="position:relative;">
+      <button class="copy-btn" onclick="copyCode()" style="position:absolute;top:8px;right:8px;z-index:10;">Copy</button>
+      <pre class="line-numbers"><code id="arduinoCode" class="language-cpp">// SmartFlow - Four-Way Traffic Light Optimizer
+// Board: Arduino Uno (ATmega328P)
+// Four HC-SR04 sensors, four red LEDs, and four green LEDs.
+// No pedestrian buttons and no yellow LEDs are used in this version.
+// North/South operate as one phase; East/West operate as the other.
+
+// -------------------- Ultrasonic sensor pins --------------------
+// Sensor 1 = North, Sensor 2 = South, Sensor 3 = East, Sensor 4 = West
+const byte TRIG_NORTH = 2;
+const byte ECHO_NORTH = 3;
+const byte TRIG_SOUTH = 4;
+const byte ECHO_SOUTH = 5;
+const byte TRIG_EAST  = 6;
+const byte ECHO_EAST  = 7;
+const byte TRIG_WEST  = 8;
+const byte ECHO_WEST  = 9;
+
+// -------------------- Traffic LED pins --------------------
+// A0-A3 can also be used as digital pins on the Arduino Uno.
+const byte RED_NORTH   = A0;
+const byte GREEN_NORTH = A1;
+const byte RED_SOUTH   = A2;
+const byte GREEN_SOUTH = A3;
+const byte RED_EAST    = 10;
+const byte GREEN_EAST  = 11;
+const byte RED_WEST    = 12;
+const byte GREEN_WEST  = 13;
+
+// -------------------- Traffic timing / detection --------------------
+const int DETECT_DISTANCE_CM = 40;
+const unsigned long MIN_GREEN_MS = 3000;
+const unsigned long MAX_GREEN_MS = 9000;
+const unsigned long BASE_GREEN_MS = 4000;
+const unsigned long ALL_RED_MS = 1000;
+const unsigned long SENSOR_GAP_MS = 60; // allow echoes to settle between sensors
+
+bool nextPhaseNorthSouth = true;
+
+// Read one HC-SR04 sensor. 999 means no valid vehicle/object detected.
+long readDistanceCm(byte trigPin, byte echoPin) {
+  digitalWrite(trigPin, LOW);
+  delayMicroseconds(2);
+  digitalWrite(trigPin, HIGH);
+  delayMicroseconds(10);
+  digitalWrite(trigPin, LOW);
+
+  unsigned long duration = pulseIn(echoPin, HIGH, 25000UL);
+  delay(SENSOR_GAP_MS);
+
+  if (duration == 0) {
+    return 999;
+  }
+
+  long distanceCm = (long)(duration * 0.0343 / 2.0);
+  if (distanceCm &lt; 2 || distanceCm &gt; 400) {
+    return 999;
+  }
+  return distanceCm;
+}
+
+// Convert distance to a simple demand score. Closer objects receive a higher score.
+int sensorDemand(long distanceCm) {
+  if (distanceCm &gt;= 2 &amp;&amp; distanceCm &lt;= DETECT_DISTANCE_CM) {
+    return 1 + (DETECT_DISTANCE_CM - distanceCm) / 10;
+  }
+  return 0;
+}
+
+// Calculate the demand for a pair of opposing approaches.
+int pairDemand(long distanceA, long distanceB) {
+  return sensorDemand(distanceA) + sensorDemand(distanceB);
+}
+
+// Give the busier pair more green time, within safe minimum and maximum limits.
+unsigned long calculateGreenTime(int activeDemand, int otherDemand) {
+  long duration = (long)BASE_GREEN_MS +
+                  ((long)activeDemand - (long)otherDemand) * 1000L;
+
+  if (duration &lt; (long)MIN_GREEN_MS) duration = MIN_GREEN_MS;
+  if (duration &gt; (long)MAX_GREEN_MS) duration = MAX_GREEN_MS;
+  return (unsigned long)duration;
+}
+
+// Safe transition state: all four red LEDs ON and all green LEDs OFF.
+void setAllRed() {
+  digitalWrite(RED_NORTH, HIGH);
+  digitalWrite(GREEN_NORTH, LOW);
+  digitalWrite(RED_SOUTH, HIGH);
+  digitalWrite(GREEN_SOUTH, LOW);
+  digitalWrite(RED_EAST, HIGH);
+  digitalWrite(GREEN_EAST, LOW);
+  digitalWrite(RED_WEST, HIGH);
+  digitalWrite(GREEN_WEST, LOW);
+}
+
+// Activate North/South green while East/West remain red.
+void setNorthSouthGreen() {
+  setAllRed();
+  digitalWrite(RED_NORTH, LOW);
+  digitalWrite(GREEN_NORTH, HIGH);
+  digitalWrite(RED_SOUTH, LOW);
+  digitalWrite(GREEN_SOUTH, HIGH);
+}
+
+// Activate East/West green while North/South remain red.
+void setEastWestGreen() {
+  setAllRed();
+  digitalWrite(RED_EAST, LOW);
+  digitalWrite(GREEN_EAST, HIGH);
+  digitalWrite(RED_WEST, LOW);
+  digitalWrite(GREEN_WEST, HIGH);
+}
+
+// Run one phase, then return to the all-red clearance state.
+void runPhase(bool northSouthPhase, unsigned long greenTimeMs) {
+  if (northSouthPhase) {
+    setNorthSouthGreen();
+    Serial.print(F("North/South GREEN for "));
+  } else {
+    setEastWestGreen();
+    Serial.print(F("East/West GREEN for "));
+  }
+
+  Serial.print(greenTimeMs);
+  Serial.println(F(" ms"));
+  delay(greenTimeMs);
+
+  setAllRed();
+  Serial.println(F("All RED clearance interval"));
+  delay(ALL_RED_MS);
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(TRIG_NORTH, OUTPUT); pinMode(ECHO_NORTH, INPUT);
+  pinMode(TRIG_SOUTH, OUTPUT); pinMode(ECHO_SOUTH, INPUT);
+  pinMode(TRIG_EAST, OUTPUT);  pinMode(ECHO_EAST, INPUT);
+  pinMode(TRIG_WEST, OUTPUT);  pinMode(ECHO_WEST, INPUT);
+
+  pinMode(RED_NORTH, OUTPUT);   pinMode(GREEN_NORTH, OUTPUT);
+  pinMode(RED_SOUTH, OUTPUT);   pinMode(GREEN_SOUTH, OUTPUT);
+  pinMode(RED_EAST, OUTPUT);    pinMode(GREEN_EAST, OUTPUT);
+  pinMode(RED_WEST, OUTPUT);    pinMode(GREEN_WEST, OUTPUT);
+
+  setAllRed(); // Start in a safe state.
+  Serial.println(F("SmartFlow four-way controller ready."));
+}
+
+void loop() {
+  // Poll sensors sequentially to reduce ultrasonic cross-talk.
+  long northDistance = readDistanceCm(TRIG_NORTH, ECHO_NORTH);
+  long southDistance = readDistanceCm(TRIG_SOUTH, ECHO_SOUTH);
+  long eastDistance  = readDistanceCm(TRIG_EAST, ECHO_EAST);
+  long westDistance  = readDistanceCm(TRIG_WEST, ECHO_WEST);
+
+  int northSouthDemand = pairDemand(northDistance, southDistance);
+  int eastWestDemand = pairDemand(eastDistance, westDistance);
+
+  Serial.print(F("N:")); Serial.print(northDistance);
+  Serial.print(F(" S:")); Serial.print(southDistance);
+  Serial.print(F(" E:")); Serial.print(eastDistance);
+  Serial.print(F(" W:")); Serial.print(westDistance);
+  Serial.print(F(" | NS demand=")); Serial.print(northSouthDemand);
+  Serial.print(F(" EW demand=")); Serial.println(eastWestDemand);
+
+  bool chooseNorthSouth;
+  if (northSouthDemand &gt; 0 &amp;&amp; eastWestDemand &gt; 0) {
+    // If both pairs have traffic, alternate phases to prevent starvation.
+    // The busier pair still receives a longer green interval below.
+    chooseNorthSouth = nextPhaseNorthSouth;
+    nextPhaseNorthSouth = !nextPhaseNorthSouth;
+  } else if (northSouthDemand &gt; 0) {
+    chooseNorthSouth = true;
+  } else if (eastWestDemand &gt; 0) {
+    chooseNorthSouth = false;
+  } else {
+    // If neither pair has detected traffic, alternate the default phase.
+    chooseNorthSouth = nextPhaseNorthSouth;
+    nextPhaseNorthSouth = !nextPhaseNorthSouth;
+  }
+
+  unsigned long greenTime;
+  if (chooseNorthSouth) {
+    greenTime = calculateGreenTime(northSouthDemand, eastWestDemand);
+  } else {
+    greenTime = calculateGreenTime(eastWestDemand, northSouthDemand);
+  }
+
+  runPhase(chooseNorthSouth, greenTime);
+}
+</code></pre>
+    </div>
+    <script>
+      function copyCode() {
+        const code = document.getElementById('arduinoCode').innerText;
+        navigator.clipboard.writeText(code).then(() => {
+          alert('Arduino code copied to clipboard!');
+        }).catch(() => {
+          alert('Copy failed. Please select and copy the code manually.');
+        });
+      }
+    </script>
+    <p><strong>Testing status:</strong> This firmware has been prepared to match the proposed Uno pin map, but it has not been physically tested on your group's circuit. Confirm the wiring and test each traffic phase before describing it as fully working.</p>
   </section>
 
   <section id="prototype">
     <h2>Prototype</h2>
-    <p>The team plans to build the four-way intersection model using cardboard, construction paper, wooden houses, and LEGO minifigures. Mount one ultrasonic sensor at each road approach and place the Arduino Mega and breadboard in an accessible central or edge-mounted electronics area.</p>
-    <p><strong>Physical prototype photo:</strong> Add a clear photograph of the assembled four-sensor Mega 2560 prototype here after the breadboard wiring and testing are complete. The image below is only the earlier one-sensor Tinkercad placeholder, not a photograph of the final physical build.</p>
-    <img id="prototypeImage" src="tinkercad.png" alt="Earlier Tinkercad placeholder, not the final four-way physical prototype">
+    <p>The team plans to build the four-way intersection model using cardboard, construction paper, wooden houses, and LEGO minifigures. Mount one ultrasonic sensor at each road approach and place the Arduino Uno and breadboard in an accessible central or edge-mounted electronics area.</p>
+    <p><strong>Physical prototype photo:</strong> Add a clear photograph of the assembled four-sensor Uno prototype here after the breadboard wiring and testing are complete. The image below is the current four-sensor Tinkercad draft, not a photograph of the final physical build. Add a separate photograph of the completed breadboard prototype after assembly.</p>
+    <img id="prototypeImage" src="image(1).webp" alt="Current four-sensor Tinkercad draft; physical prototype photo still required">
   </section>
 
   <section id="testing">
@@ -210,8 +462,8 @@ Continue reading sensors and enforce max-green / fairness rules
   <section id="references">
     <h2>References</h2>
     <ul>
-      <li>Arduino. (n.d.). <em>Mega 2560 Rev3 technical specifications.</em> <a href="https://docs.arduino.cc/hardware/mega-2560" target="_blank" rel="noopener noreferrer">Arduino Documentation</a>.</li>
-      <li>Sayal Electronics. (n.d.). <em>Arduino Mega 2560 Rev3 listing.</em> <a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" target="_blank" rel="noopener noreferrer">Sayal Electronics</a>.</li>
+      <li>Arduino. (n.d.). <em>Uno Rev3 technical specifications.</em> <a href="https://docs.arduino.cc/hardware/uno-rev3" target="_blank" rel="noopener noreferrer">Arduino Documentation</a>.</li>
+      <li>Sayal Electronics. (n.d.). <em>Arduino Uno Rev3 listing.</em> <a href="https://secure.sayal.com/STORE4/shopx.php?txtSEARCH=Arduino" target="_blank" rel="noopener noreferrer">Sayal Electronics</a>.</li>
       <li>Sayal Electronics. (n.d.). <em>HC-SR04 ultrasonic sensor listing.</em> <a href="https://secure.sayal.com/store4/prodetails.php?SKU=270397" target="_blank" rel="noopener noreferrer">Sayal Electronics</a>.</li>
       <li>DigiKey Canada. (n.d.). <em>Everlight EALP05RDGRA2 5mm red LED.</em> <a href="https://www.digikey.ca/en/products/detail/everlight-electronics-co-ltd/EALP05RDGRA2/11200809" target="_blank" rel="noopener noreferrer">DigiKey Canada</a>.</li>
       <li>DigiKey Canada. (n.d.). <em>Cree C503B-GAN-CB0F0791 5mm green LED.</em> <a href="https://www.digikey.ca/en/products/detail/cree-led/C503B-GAN-CB0F0791/1922938" target="_blank" rel="noopener noreferrer">DigiKey Canada</a>.</li>
