@@ -58,46 +58,25 @@
 
 <section id="introduction">
   <h2>Problem Statement &amp; Project Purpose</h2>
-  <p>Fixed-time traffic lights can continue giving a road green time even when no vehicle is waiting, while another approach may have a vehicle ready to move. SmartFlow explores a small, classroom-scale alternative that uses vehicle detection to control the signal indicators.</p>
-  <p>The prototype uses two HC-SR04 ultrasonic distance sensors, an Arduino Uno, a 74HC04 inverter and red/green LEDs. Each sensor monitors one approach of the model intersection. When a vehicle is detected on the opposite approach within the configured distance, the Arduino confirms the request and changes the signal after an all-red clearance interval.</p>
-  <p><strong>Scope:</strong> the current firmware monitors two approaches, not all four roads independently. SmartFlow is an educational prototype and is not designed to control real road traffic.</p>
-  <h3>Goals &amp; success criteria</h3>
-  <ul>
-    <li>Read the two ultrasonic sensors and report measured distances in the Serial Monitor.</li>
-    <li>Confirm an opposite-side vehicle request for 1.5 seconds before switching.</li>
-    <li>Show a one-second all-red clearance interval between signal phases, provided the inverter and LED wiring matches the documented circuit.</li>
-    <li>Continue alternating using the normal 10-second timer when no request is confirmed.</li>
-  </ul>
+  <p>Traffic lights usually follow a timer, even when one road is empty. Our project uses sensors to detect cars and change the lights when needed.</p>
+  <p>We built a model intersection using an Arduino Uno, two ultrasonic sensors and red and green LEDs. The current system monitors two approaches.</p>
 </section>
 
 <section id="block-diagram">
   <h2>System Block Diagram &amp; Subsystems</h2>
-  <p>The sensors collect distance measurements. The Arduino checks the readings against the 20 cm detection threshold, applies the confirmation and timing rules, then controls the signal outputs. Sensor readings and the active state are also sent to the Serial Monitor at 9600 baud.</p>
-  <div style="border:1px solid #888;padding:15px;text-align:center;border-radius:8px;">
-    <p><strong>INPUT</strong><br />2 × HC-SR04 ultrasonic sensors<br />Measure vehicle distance</p>
-    <p style="font-size:1.5rem;">↓</p>
-    <p><strong>PROCESS</strong><br />Arduino Uno<br />20 cm threshold · 1.5 s confirmation · 10 s normal timer</p>
-    <p style="font-size:1.5rem;">↓</p>
-    <p><strong>OUTPUT</strong><br />74HC04 inverter + 2 red LEDs + 2 green LEDs<br />Display the active traffic direction</p>
-    <p><strong>DATA LOGGING</strong><br />Serial Monitor at 9600 baud</p>
-  </div>
-  <h3>Subsystem breakdown</h3>
-  <table>
-    <thead><tr><th>Subsystem</th><th>Role</th><th>Implementation</th></tr></thead>
-    <tbody>
-      <tr><td>Vehicle detection</td><td>Measures distance from each sensor to a nearby object.</td><td>Two HC-SR04 ultrasonic sensors.</td></tr>
-      <tr><td>Control and timing</td><td>Filters requests, selects the approach and times safe transitions.</td><td>Arduino Uno; 20 cm threshold; 1.5 s confirmation; 10 s fallback timer.</td></tr>
-      <tr><td>Signal output</td><td>Shows stop/go states for both monitored approaches.</td><td>Two red LEDs, two green LEDs and a 74HC04 inverter.</td></tr>
-      <tr><td>Model environment</td><td>Represents an intersection for the demonstration.</td><td>Cardboard, coloured paper, model buildings and toy vehicles.</td></tr>
-    </tbody>
-  </table>
+  <p>The two sensors measure distance. The Arduino checks for cars within 20 cm and controls the traffic lights.</p>
+  <table><thead><tr><th>Subsystem</th><th>Purpose</th></tr></thead><tbody>
+  <tr><td>Input</td><td>Two ultrasonic sensors detect cars.</td></tr>
+  <tr><td>Process</td><td>Arduino Uno checks the readings and controls timing.</td></tr>
+  <tr><td>Output</td><td>Red and green LEDs show which side can go.</td></tr>
+  </tbody></table>
 </section>
 
 <section id="circuit-diagram">
   <h2>Circuit Diagram &amp; Connection Notes</h2>
-  <p>The diagram below is the updated two-sensor circuit supplied for the December 14 revision. Earlier single-sensor and four-sensor experiments are not presented as the final circuit.</p>
+  <p>This is our updated circuit with two ultrasonic sensors, an Arduino Uno and a 74HC04 inverter.</p>
   <img src="smartflow-circuit.webp" alt="Updated SmartFlow circuit showing an Arduino Uno, two HC-SR04 ultrasonic sensors, four LEDs and a 74HC04 inverter" style="max-width:900px;width:100%;margin:12px auto;" />
-  <p><strong>Figure:</strong> Updated two-sensor circuit reference. Confirm the breadboard against this diagram before powering the circuit.</p>
+  
   <table>
     <thead><tr><th>Device / signal</th><th>Arduino / IC pin</th><th>Connection note</th></tr></thead>
     <tbody>
@@ -112,33 +91,21 @@
       <tr><td>Common ground</td><td>Arduino GND and breadboard GND rail</td><td>Sensors and inverter must share a common ground with the Arduino.</td></tr>
     </tbody>
   </table>
-  <p><strong>Electrical note:</strong> the firmware assumes each Arduino control pin drives its green LED and also feeds a 74HC04 inverter whose output drives the corresponding red LED. Under that wiring, both control pins LOW should turn both green LEDs off and both red LEDs on. Verify actual gate connections, LED polarity and resistor values. The 74HC04 has limited output drive; do not assume a 220 Ω resistor is automatically suitable for an LED driven from an inverter output. Check the datasheet or use a transistor driver if required.</p>
+  <p>Both sensors and the inverter share the Arduino ground. Each LED needs a resistor. Check the inverter output-current limit and the wiring before powering the circuit.</p>
 </section>
 
 <section id="environment">
   <h2>Technology Comparison &amp; Environmental Impact</h2>
-  <p>SmartFlow uses ultrasonic sensing because it provides distance measurements without depending on visible light. The alternatives below explain the main trade-offs.</p>
-  <table>
-    <thead><tr><th>Approach</th><th>Advantages</th><th>Limitations</th><th>Environmental / sustainability considerations</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Fixed-time control</strong></td><td>Simple logic and fewer electronic parts.</td><td>Does not respond to a vehicle waiting on an otherwise empty approach.</td><td>Lower component count and less electronic material, but it cannot adapt its timing to the model's detected demand.</td></tr>
-      <tr><td><strong>Infrared sensing</strong></td><td>Small, low-cost modules and quick short-range detection.</td><td>Can be affected by ambient light, target reflectivity and surface colour.</td><td>Compact modules may use fewer materials, but sensitivity to the target and placement can require adjustment or replacement.</td></tr>
-      <tr><td><strong>Ultrasonic sensing (SmartFlow)</strong></td><td>Measures distance using sound echoes and does not rely on visible light.</td><td>Soft or angled surfaces may weaken echoes; nearby sensors can interfere; timeout and filtering logic are needed.</td><td>Reusable modules and breadboard wiring support repair and reuse. The extra sensors and IC add material and eventual e-waste.</td></tr>
-    </tbody>
-  </table>
-  <h3>Materials, energy and end-of-project handling</h3>
-  <ul>
-    <li><strong>Reuse:</strong> the intersection base, roads and buildings use cardboard, paper and existing model pieces. Reusing these materials avoids buying a new enclosure for a short classroom demonstration.</li>
-    <li><strong>Energy:</strong> the prototype uses a low-voltage Arduino supply and LEDs for visual outputs. Power consumption was not measured, so no quantified energy or emissions reduction is claimed.</li>
-    <li><strong>Repair:</strong> the Uno, sensors, inverter, LEDs, resistors and jumper wires can be kept for later projects instead of discarded after the presentation.</li>
-    <li><strong>Disposal:</strong> separate reusable electronics from the cardboard model. Take unusable electronic parts to an approved e-waste collection point rather than household garbage.</li>
-  </ul>
-  <p>A real traffic-management system might reduce unnecessary green time, but this small model has not measured traffic flow, fuel use, emissions or lifecycle impacts. Any real-world environmental benefit would require a larger controlled evaluation.</p>
+  <table><thead><tr><th>Technology</th><th>Advantages</th><th>Disadvantages</th></tr></thead><tbody>
+  <tr><td>Fixed timer</td><td>Simple and cheap.</td><td>Does not detect cars.</td></tr>
+  <tr><td>Infrared sensor</td><td>Small and affordable.</td><td>Can be affected by lighting.</td></tr>
+  <tr><td>Ultrasonic sensor</td><td>Measures distance without visible light.</td><td>Can give poor readings on angled surfaces.</td></tr></tbody></table>
+  <p>We used cardboard and existing model pieces to reduce waste. The electronic parts can be reused in other projects. We did not measure energy savings.</p>
 </section>
 
 <section id="bom">
   <h2>Bill of Materials (BoM)</h2>
-  <p>Prices are Canadian-dollar planning estimates from the team's draft, before tax and shipping. They are not live quotations. Confirm the actual parts, quantities and current supplier prices before purchasing. Some construction materials are reused or already owned.</p>
+  <p>Prices are estimates in Canadian dollars, before tax and shipping. Some materials came from our kit or were reused.</p>
   <table>
     <thead><tr><th>Item</th><th>Qty.</th><th>Specifications / purpose</th><th>Estimated cost (CAD)</th><th>Supplier / source</th><th>Setup / sourcing notes</th></tr></thead>
     <tbody>
@@ -160,41 +127,8 @@
 
 <section id="code">
   <h2>Arduino Code &amp; Explanation</h2>
-  <p>The final firmware uses two ultrasonic sensors and two signal-control pins. It replaces the earlier four-sensor demand-scoring experiment. The sketch file is also included in the repository as <code>smartflow_arduino_code.ino</code>.</p>
-  <p><a href="smartflow_arduino_code.ino" download>Download the final Arduino sketch</a></p>
-  <h3>Key functions</h3>
-  <table>
-    <thead><tr><th>Function</th><th>Purpose</th></tr></thead>
-    <tbody>
-      <tr><td><code>readDistanceCm()</code></td><td>Sends a 10 μs trigger pulse, measures the echo using <code>pulseIn()</code>, converts the round-trip time to centimetres and returns 999 when no echo arrives before timeout.</td></tr>
-      <tr><td><code>getRequestedSide()</code></td><td>Requests a side only when exactly one sensor detects an object at or inside 20 cm. If both or neither detect a vehicle, the normal timer remains in control.</td></tr>
-      <tr><td><code>setLights()</code></td><td>Sets one approach green and the other red by setting D11 and D12 to opposite logic levels.</td></tr>
-      <tr><td><code>setAllRed()</code></td><td>Sets both control pins LOW. With the documented inverter wiring, both green LEDs turn off and both red outputs turn on.</td></tr>
-      <tr><td><code>beginSwitch()</code></td><td>Starts the one-second all-red clearance state, records the new side and clears any pending sensor confirmation.</td></tr>
-      <tr><td><code>loop()</code></td><td>Reads sensors sequentially, logs status, completes a clearance interval, confirms a persistent request for 1.5 seconds and uses the 10-second timer as a fallback.</td></tr>
-    </tbody>
-  </table>
-  <h3>Main operating values</h3>
-  <ul>
-    <li><strong>Detection distance:</strong> 20 cm.</li>
-    <li><strong>Request confirmation:</strong> 1.5 seconds.</li>
-    <li><strong>All-red clearance:</strong> 1 second.</li>
-    <li><strong>Normal phase timer:</strong> 10 seconds.</li>
-    <li><strong>Sensor spacing delay:</strong> 60 ms between readings to reduce ultrasonic cross-talk.</li>
-    <li><strong>Serial output:</strong> 9600 baud, with status logging approximately every 500 ms.</li>
-  </ul>
-  <h3>Control sequence</h3>
-  <ol>
-    <li>Read Sensor 1, wait briefly, then read Sensor 2.</li>
-    <li>Print both distances and the current signal state to the Serial Monitor.</li>
-    <li>If only the opposite side detects a vehicle, start the 1.5-second confirmation timer.</li>
-    <li>If detection remains valid, set both controls LOW for the all-red interval.</li>
-    <li>After one second, activate the requested side's green signal.</li>
-    <li>If no request is confirmed, switch sides when the normal 10-second timer expires.</li>
-  </ol>
-  <p><strong>Data handling:</strong> <code>pulseIn()</code> returns 0 when no complete pulse arrives before its timeout. The sketch converts this to 999 cm so a missing echo is not treated as a nearby vehicle.</p>
-  <h3>Complete final Arduino sketch</h3>
-  <pre><code class="language-cpp">// ============================================================
+  <p>The program reads both sensors, checks for cars and changes the lights. A car must be detected within 20 cm for 1.5 seconds before a sensor request can switch the lights. The normal timer is 10 seconds. The code also includes a one-second all-red interval.</p>
+  <div class="arduino-code"><pre><code class="language-cpp">// ============================================================
 // SMARTFLOW - TWO-APPROACH TRAFFIC LIGHT OPTIMIZER
 // Board: Arduino Uno
 // Sensors: 2 x HC-SR04 ultrasonic distance sensors
@@ -436,40 +370,22 @@ void loop() {
     beginSwitch(nextSide);
   }
 }
-</code></pre>
+</code></pre></div>
+  <p><a href="smartflow_arduino_code.ino" download>Download Arduino code</a></p>
 </section>
 
 <section id="prototype">
   <h2>Physical Prototype</h2>
   <p>The group built a model intersection using a cardboard base, paper roads, model buildings and toy vehicles. The Arduino, breadboard, sensors and signal LEDs are positioned on the model so the project can be demonstrated in context.</p>
   <img id="prototypeImage" src="prototype.webp" alt="SmartFlow physical prototype showing the model intersection, Arduino, breadboard, sensors and wiring" style="max-width:650px;width:100%;height:auto;margin:12px auto;" />
-  <p>The prototype photograph is intentionally displayed at a smaller size on the webpage. The <code>prototypeImage</code> ID must remain unchanged because the print script uses it to place the same photograph on the printed cover page.</p>
+  
 </section>
 
 <section id="reflection">
   <h2>Conclusion &amp; Reflection</h2>
-  <p>SmartFlow demonstrates how an embedded system can turn sensor measurements into a visible decision at a model intersection. The project combines distance sensing, Arduino control logic, timing, signal outputs, data logging and a physical model.</p>
-  <h3>What we learned</h3>
-  <p>We practised wiring digital inputs and outputs, reading ultrasonic echo pulses, converting time into distance, using timing variables and organizing an Arduino program into reusable functions. We also learned why software pin assignments must match the physical breadboard and why an inverter changes the logic state of a connected output.</p>
-  <h3>Prototype checks and current evidence</h3>
-  <p>The physical model and updated two-sensor circuit are assembled and photographed. The project information supplied for this revision does not include a recorded table of measured distances, response times or repeated trial results, so no numerical performance result is claimed here.</p>
-  <p>During the demonstration, check the wiring and common ground, place a toy car within 20 cm of one sensor, observe the distance in the Serial Monitor, maintain the request for 1.5 seconds, and show the all-red interval followed by the new green phase. Repeat with the other sensor. With no confirmed request, observe the normal 10-second timer. Record actual outcomes if the team completes these checks.</p>
-  <h3>Challenges and how the design addresses them</h3>
-  <ul>
-    <li><strong>Missing or unreliable echoes:</strong> the code uses a 25 ms timeout and treats a missing echo as 999 cm rather than a vehicle detection.</li>
-    <li><strong>Sensor cross-talk:</strong> sensors are read sequentially with a 60 ms gap between measurements.</li>
-    <li><strong>False triggers:</strong> an opposite-side request must remain detected for 1.5 seconds before a change is started.</li>
-    <li><strong>Signal coordination:</strong> the 74HC04 provides inverted red-light logic; both control pins LOW should create the all-red interval when the circuit is wired as documented.</li>
-  </ul>
-  <h3>Limitations and future improvements</h3>
-  <ul>
-    <li>Add sensors for the remaining approaches so all four roads can be monitored independently.</li>
-    <li>Add yellow indicators and a more complete transition sequence.</li>
-    <li>Measure sensor accuracy, false-trigger rate and response time over repeated trials, then publish the actual results.</li>
-    <li>Improve sensor mounting and cable management so the sensors remain aligned and breadboard connections stay secure.</li>
-    <li>Record vehicle counts or waiting times to compare adaptive operation with a fixed timer using measured data.</li>
-  </ul>
-  <p><strong>Conclusion:</strong> the project helped the group connect hardware, code and a physical demonstration while considering reliability, safety, cost and reuse. SmartFlow remains a classroom prototype, not a road-ready traffic controller. A real installation would require certified equipment, fail-safe design, extensive validation and professional approval.</p>
+  <p>We learned how to connect sensors and LEDs to an Arduino and use code to control the lights. One challenge was avoiding false sensor readings. Our code reads the sensors separately and waits for a steady detection before changing the lights.</p>
+  <p>In the future, we could add two more sensors to monitor all four roads and add yellow lights. We could also improve the wiring and test the response time more closely.</p>
+  <p>This is a classroom model. Recorded test results are not included.</p>
 </section>
 
 <section id="references">
